@@ -73,7 +73,10 @@ textarea{width:100%;font:.72rem/1.3 monospace;resize:vertical}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* 公開版: 編集機能は隠し、プリセットは矢印で選ぶ */
 body:not(.pro) #panel,body:not(.pro) #presetTop,body:not(.pro) .row,body:not(.pro)>p:not(.note){display:none!important}
-#both{order:0}.sel{order:1}body>p.note{order:2}.notice{order:3}#proBox{order:4}.row{order:5}#presetTop{order:6}#panel{order:7}body>p:not(.note){order:8}
+#links{order:10;width:100%;max-width:396px;text-align:center;font-size:.75rem;line-height:2;color:var(--note)}
+#links a,#proBox p a{color:var(--note);text-decoration:underline}
+#both{order:0}body>.sel{order:1}#s2box{order:2}body>p.note{order:3}.notice{order:4}#proBox{order:5}.row{order:6}#presetTop{order:7}#panel{order:8}body>p:not(.note){order:9}
+body:not(.pro) #s2box{display:none!important}
 #proBox{width:100%;max-width:396px;flex:0 0 auto;font-size:.8rem;color:var(--note)}
 #proBox summary{cursor:pointer;text-align:center;font-weight:700;padding:6px 0;font-size:.85rem}
 #proBox ul{margin:4px 0 8px;padding-left:1.3em;line-height:1.55}
@@ -98,9 +101,16 @@ body:not(.pro) #panel,body:not(.pro) #presetTop,body:not(.pro) .row,body:not(.pr
 #proBox label.f{display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--note);font-size:.8rem;line-height:1.4}
 #proBox label.f input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;accent-color:var(--brass)}
 #proBox label.f input[type=range]{flex:1;min-width:0;accent-color:var(--brass)}
+#s2box{width:100%;max-width:396px;flex:0 0 auto;display:flex;flex-direction:column;gap:6px;font-size:.8rem;color:var(--note)}
+#s2box label.f{display:flex;gap:8px;align-items:center;margin:2px 0;color:var(--note);font-size:.8rem;line-height:1.4}
+#s2box label.f input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;accent-color:var(--brass)}
+#s2box label.f input[type=range]{flex:1;min-width:0;accent-color:var(--brass)}
+#s2box .sel{max-width:none}
+#s2box .arrow,#s2box .pill{height:48px}
+#s2box summary{cursor:pointer;text-align:center;font-weight:700;padding:4px 0;font-size:.78rem}
+#s2box p{color:var(--note);text-align:left;font-size:.75rem;margin:4px 0}
 #s2cap{width:100%;height:42px;border:2px solid var(--brass);border-radius:4px;background:var(--panel);color:var(--ink);font:700 .85rem inherit;font-family:inherit;cursor:pointer;margin:4px 0}
 #s2capMsg{display:block;min-height:1.2em;font-weight:700;color:#1f5a2a;font-size:.78rem}
-#s2ref{width:100%;height:42px;background:var(--field);color:var(--ink);border:1px solid var(--muted);border-radius:3px;padding:0 8px;font:inherit;font-size:.9rem;margin:4px 0}
 #proBox h4{margin:10px 0 2px;font-size:.82rem;color:var(--note)}
 .main.s2on .plate::before{content:'▼';position:absolute;left:0;right:0;bottom:11%;text-align:center;font-size:1.3rem;color:rgba(255,255,255,.3);pointer-events:none}
 .main.s2 .plate::after{content:'2段目';position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:700 1.7rem/1 inherit;letter-spacing:.2em;color:#fff;text-shadow:0 2px 5px #000;pointer-events:none}
@@ -137,23 +147,26 @@ select.pill option{background:var(--field);color:#eef0f3}
 <li>大きな音量で聞くと、耳を痛めます。はじめは音量を下げてください。</li>
 <li>近隣の迷惑にならないよう、使う場所と時間に配慮してください。</li>
 </ul></details>
+<div id="s2box">
+<label class="f s2head"><input type="checkbox" id="s2on"><span>2段目の警笛(ペダルを踏んだまま下へ。パソコンは、Enter=1段目、+キー=2段目)</span></label>
+<div class="sel"><button type="button" class="arrow" id="s2prev" aria-label="前の2段目">◀</button><select class="pill" id="s2ref" aria-label="2段目の警笛"></select><button type="button" class="arrow" id="s2next" aria-label="次の2段目">▶</button></div>
+<details id="s2more"><summary>2段目の詳しい設定</summary>
+<label class="f"><span>2段目の音量(1段目より)</span><input type="range" id="s2vol" min="50" max="250" step="5"><output id="s2volv"></output></label>
+<label class="f"><span>すべらせる距離</span><input type="range" id="s2dist" min="30" max="140" step="5"><output id="s2distv"></output></label>
+<button type="button" id="s2cap">今の設定を2段目に登録する</button>
+<output id="s2capMsg"></output>
+<p>内蔵のプリセットは、出荷時のままです。音量などを直した音を2段目に使うときは、画面の設定を直してから、このボタンを押してください(または、プリセットに保存して「自分のプリセット」から選びます)。2段目は、1段目の音に重なって鳴ります。</p>
+</details></div>
 <section id="proBox"><details id="proDet"><summary id="proSum">🔒 有料版(編集・スキン) 498円</summary>
 <div id="proLocked">
 <ul><li>音の編集(音1〜4、全体の効果)</li><li>自分のプリセットの保存(100個)</li><li>スキン(ペダルと画面の色)</li></ul>
 <p>買い切りです。キーを買うと、この端末で解除できます(1つのキーで、5台まで)。</p>
 <a class="buy" id="buy" href="#" target="_blank" rel="noopener">キーを買う(498円)</a>
+<p>購入前に、<a href="tokushoho.html">特定商取引法に基づく表記</a>と、<a href="privacy.html">プライバシーポリシー</a>をご確認ください。</p>
 <form id="keyForm" autocomplete="off"><input id="keyIn" type="text" inputmode="latin" autocapitalize="off" spellcheck="false" placeholder="ライセンスキーを入力"><button type="submit">解除</button></form>
 <output id="keyMsg" aria-live="polite"></output>
 </div>
 <div id="proOpen" hidden>
-<h4>2段目の警笛</h4>
-<label class="f"><input type="checkbox" id="s2on"><span>ペダルを踏んだまま、指を下へすべらせると、2段目の警笛が重なって鳴ります(リバーブなどの効果も、1段目と別々です)</span></label>
-<select id="s2ref" aria-label="2段目の警笛"></select>
-<button type="button" id="s2cap">今の設定を2段目に登録する</button>
-<output id="s2capMsg"></output>
-<p>内蔵のプリセットは、出荷時のままです。音量などを直した音を2段目に使うときは、画面の設定を直してから、このボタンを押してください(または、プリセットに保存して「自分のプリセット」から選びます)。</p>
-<label class="f"><span>2段目の音量(1段目より)</span><input type="range" id="s2vol" min="50" max="250" step="5"><output id="s2volv"></output></label>
-<label class="f"><span>すべらせる距離</span><input type="range" id="s2dist" min="30" max="140" step="5"><output id="s2distv"></output></label>
 <h4>スキン</h4><div id="skins"></div>
 <div id="custom"><h4>カスタム(自分で作る)</h4>
 <label class="f"><span>背景の色</span><input type="color" id="cBg"></label>
@@ -175,6 +188,7 @@ select.pill option{background:var(--field);color:#eef0f3}
 </div>
 <div class="panel" id="panel"></div>
 <p>「共通」にチェックすると、各音が同じ値になります。<br>音が出ない時はマナーモードを解除してください。</p>
+<footer id="links"><a href="https://github.com/fwchcontact-maker/HornMaster#readme" target="_blank" rel="noopener">説明書(README)</a><span> ・ </span><a href="tokushoho.html">特定商取引法に基づく表記</a><span> ・ </span><a href="privacy.html">プライバシーポリシー</a></footer>
 
 <script>
 /* 内部の音ID（保存データとの互換のため 390 / 320 / 480 のまま）。実際の周波数は HZ で持つ。 */
@@ -1006,7 +1020,7 @@ try{
     for(let i=1;i<=NPRE;i++) if(P[i]){ const o = document.createElement('option'); o.value = 'u:'+i; o.textContent = N[i] || ('プリセット'+i); g2.append(o); }
     if(g2.children.length) sel.append(g2);
     sel.value = cur;
-    if(sel.value !== cur){ sel.selectedIndex = 0; cfg.ref = sel.value; saveCfg(); }
+    if(!cur || sel.value !== cur){ sel.selectedIndex = 0; cfg.ref = sel.value; saveCfg(); }
   }
   function mark(){ el.classList.toggle('s2on', cfg.on && isPro() && !!stateOf(cfg.ref)); }
   window.__s2gain = cfg.vol/100; $('s2vol').value = cfg.vol; $('s2volv').textContent = cfg.vol + '%';
@@ -1016,6 +1030,11 @@ try{
   $('s2on').addEventListener('change', e=>{ cfg.on = e.target.checked; saveCfg(); mark(); });
   $('s2ref').addEventListener('change', e=>{ cfg.ref = e.target.value; saveCfg(); mark(); });
   $('s2ref').addEventListener('focus', fill);
+  $('s2ref').addEventListener('change', ()=>$('s2ref').blur());
+  ['s2prev','s2next'].forEach((id,k)=>$(id).addEventListener('click', ()=>{
+    const sel = $('s2ref'); fill(); const n = sel.options.length; if(!n) return;
+    sel.selectedIndex = (sel.selectedIndex + (k ? 1 : -1) + n) % n; cfg.ref = sel.value; saveCfg(); mark(); $(id).blur();
+  }));
   $('s2cap').addEventListener('click', ()=>{
     try{ localStorage.setItem(SKS, JSON.stringify(getState())); }catch(e){ $('s2capMsg').textContent = '登録できませんでした。'; return; }
     cfg.ref = 'c:0'; saveCfg(); fill(); mark();
@@ -1072,7 +1091,7 @@ try{
   // bind() より先に動かすため、捕捉(capture)で受ける
   document.addEventListener('pointerdown', e=>{
     if(!el.contains(e.target)) return;
-    restore();
+    if(restoreT) restore();
     drag = (cfg.on && isPro() && e.isPrimary !== false && stateOf(cfg.ref)) ? {id:e.pointerId, y0:e.clientY, s2:false} : null;
   }, true);
   el.addEventListener('pointermove', e=>{
@@ -1088,6 +1107,43 @@ try{
     const was = drag.s2; drag = null; el.classList.remove('s2'); sink(0);
     if(was){ clearTimeout(restoreT); restoreT = setTimeout(restore, 700); }   // 余韻が消えてから、1段目の設定に戻す
   }));
+
+  /* ---- パソコン: 2段目が有効のとき、Enter/スペース=1段目、+キー=2段目(1段目に重なる) ---- */
+  const isPlus = e => e.key === '+' || e.code === 'NumpadAdd';
+  let plusCode = null, plusStarted = false;
+  const s2on = () => cfg.on && isPro() && !!stateOf(cfg.ref);
+  addEventListener('keydown', e=>{
+    if(restoreT && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter' || isPlus(e))) restore();   // 戻し待ちの途中なら、先に1段目の設定へ戻す
+    if(!isPlus(e)) return;
+    if(plusCode && e.code === plusCode){ e.preventDefault(); e.stopImmediatePropagation(); return; }   // 押しっぱなしの繰り返し
+    if(plusCode || !s2on() || isTyping(e)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    plusCode = e.code;
+    plusStarted = !(held.both && held.both.size > 0);
+    if(plusStarted) press('both', SLOTS, 'plus', mainBtn);        // 1段目が鳴っていなければ、先に1段目を踏む
+    drag = {id:'plus', y0:0, s2:false, key:true};
+    enter2(); sink(1.25);
+  }, true);
+  // 画面から離れたときは、キー・指の状態を片づけ、1段目の設定へ戻す(master側のreleaseAllで音は止まる)
+  function cleanup(){
+    plusCode = null; plusStarted = false;
+    if((drag && drag.s2) || (saved && !restoreT)){ clearTimeout(restoreT); restoreT = setTimeout(restore, 300); }
+    drag = null; el.classList.remove('s2'); sink(0);
+  }
+  addEventListener('blur', cleanup);
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) cleanup(); });
+  addEventListener('keyup', e=>{
+    if(!plusCode || e.code !== plusCode) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    plusCode = null;
+    const others = held.both && [...held.both].some(id => id !== 'plus');
+    if(drag && drag.key && drag.s2){
+      if(others) leave2();
+      else { clearTimeout(restoreT); restoreT = setTimeout(restore, 700); }   // 余韻が消えてから、1段目の設定に戻す
+    }
+    if(plusStarted) release('both', 'plus');
+    plusStarted = false; drag = null; el.classList.remove('s2'); sink(0);
+  }, true);
 })();
 </script>
 </body>
