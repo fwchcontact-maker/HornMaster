@@ -157,7 +157,7 @@ select.pill option{background:var(--field);color:#eef0f3}
 <output id="s2capMsg"></output>
 <p>内蔵のプリセットは、出荷時のままです。音量などを直した音を2段目に使うときは、画面の設定を直してから、このボタンを押してください(または、プリセットに保存して「自分のプリセット」から選びます)。2段目は、1段目の音に重なって鳴ります。</p>
 </details></div>
-<section id="proBox"><details id="proDet"><summary id="proSum">🔒 有料版(編集・スキン) 498円</summary>
+<section id="proBox"><details id="proDet"><summary id="proSum">🔒 Pro版(編集・スキン) 498円</summary>
 <div id="proLocked">
 <ul><li>音の編集(音1〜4、全体の効果)</li><li>自分のプリセットの保存(100個)</li><li>スキン(ペダルと画面の色)</li></ul>
 <p>買い切りです。キーを買うと、この端末で解除できます(1つのキーで、5台まで)。</p>
@@ -858,7 +858,7 @@ try{
   pn.addEventListener('change', ()=>{ go(parseInt(pn.value, 10)); pn.blur(); });
   go(idx, keep);   // 解除済みで編集内容があるときは、起動時にプリセットで上書きしない
 })();
-/* ---------- 有料版: ライセンスキーの確認(Gumroad)とスキン ---------- */
+/* ---------- Pro版: ライセンスキーの確認(Gumroad)とスキン ---------- */
 (function(){
   /* ★ 販売を始めるときに、ここを書き換えます ★ */
   const PRODUCT_ID = 'jLPxc1bLhTyci-K5ktUM5w==';   // Gumroad の商品設定でわかる ID(設定済み)
@@ -954,7 +954,7 @@ try{
     pro = on;
     document.body.classList.toggle('pro', on);
     $('proLocked').hidden = on; $('proOpen').hidden = !on;
-    $('proSum').textContent = on ? '🔓 有料版(解除済み)' : '🔒 有料版(編集・スキン) 498円';
+    $('proSum').textContent = on ? '🔓 Pro版(解除済み)' : '🔒 Pro版(編集・スキン) 498円';
     paintSkin(on ? skin : 'steel');
   }
   if(BUY_URL) $('buy').href = BUY_URL; else $('buy').addEventListener('click', e=>{ e.preventDefault(); msg('販売の準備中です。', false); });
@@ -993,7 +993,7 @@ try{
   } else setPro(false);
 })();
 
-/* ---------- 有料版: 2段目の警笛(踏んだまま下へスライド) ---------- */
+/* ---------- Pro版: 2段目の警笛(踏んだまま下へスライド) ---------- */
 (function(){
   const SK2 = 'trumpet-stage2', SKS = 'trumpet-stage2-state', el = document.getElementById('both'), $ = id => document.getElementById(id);
   const cfg = {on:false, ref:'', dist:60, vol:140};
