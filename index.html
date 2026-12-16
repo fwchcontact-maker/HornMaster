@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>警笛ペダル</title>
+<style>
+:root{
+  --bg:#1b1d20; --panel:#2b2f34; --ink:#eef0f3; --brass:#c9ced5; --brass-d:#8b9198; --muted:#a9b0b8;
+  --g1:#80868d; --g2:#9ba1a8; --g3:#868c93; --g4:#a2a8af; --g5:#7d838a;
+  --field:#17191c; --p1:#7b818a; --p2:#43484f; --p3:#16181c; --rv1:#c9ced6; --rv2:#3a3f46; --note:#1d2126;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .55 0 0 0 0 .56 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,.05) 1px 3px),var(--bgimg,linear-gradient(transparent,transparent)),linear-gradient(100deg,var(--g1) 0%,var(--g2) 28%,var(--g3) 55%,var(--g4) 78%,var(--g5) 100%);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+  display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px 16px;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overflow-y:auto}
+h1{font-size:1.1rem;font-weight:700;margin:0;letter-spacing:.02em}
+p{margin:0;color:var(--muted);font-size:.85rem;text-align:center}
+.main{position:relative;flex:0 0 auto;display:block;width:min(100%,396px);
+  height:max(300px,calc(100vh - 280px));height:max(300px,calc(100dvh - 280px));
+  border:0;padding:0;background:transparent;cursor:pointer;touch-action:none;
+  filter:drop-shadow(0 8px 0 #0b0c0e) drop-shadow(0 14px 16px rgba(0,0,0,.6));transition:transform .06s,filter .06s}
+.main .plate{position:absolute;top:0;bottom:0;left:50%;width:min(300px,calc(100% - 40px));transform:translateX(-50%);
+  clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px);
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0)) top/100% 9px no-repeat,
+    linear-gradient(90deg,rgba(255,255,255,.38),rgba(255,255,255,0)) left/9px 100% no-repeat,
+    linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,0)) bottom/100% 9px no-repeat,
+    linear-gradient(270deg,rgba(0,0,0,.6),rgba(0,0,0,0)) right/9px 100% no-repeat,
+    radial-gradient(circle at 28px 28px,var(--rv1) 0 3px,var(--rv2) 4px 6px,transparent 7px),
+    radial-gradient(circle at calc(100% - 28px) 28px,var(--rv1) 0 3px,var(--rv2) 4px 6px,transparent 7px),
+    radial-gradient(circle at 28px calc(100% - 28px),var(--rv1) 0 3px,var(--rv2) 4px 6px,transparent 7px),
+    radial-gradient(circle at calc(100% - 28px) calc(100% - 28px),var(--rv1) 0 3px,var(--rv2) 4px 6px,transparent 7px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,.08) 1px 2px),
+    var(--pimg,linear-gradient(transparent,transparent)),
+    repeating-linear-gradient(180deg,var(--p1) 0px,var(--p2) 5px,var(--p3) 11px)}
+.main.on{transform:translateY(7px);filter:drop-shadow(0 1px 0 #0b0c0e) drop-shadow(0 4px 8px rgba(0,0,0,.55)) brightness(1.3)}
+#presetTop{width:100%;max-width:460px}
+body > p{color:var(--note)}
+#presetTop > p{display:none}
+.row{display:flex;gap:12px;width:100%;max-width:460px}
+.small{flex:1;height:84px;border:2px solid var(--brass);border-radius:4px;background:var(--panel);color:var(--ink);touch-action:none;
+  font:700 1.15rem/1.3 inherit;font-family:inherit;cursor:pointer;transition:transform .06s,background .06s}
+.small.on{background:var(--brass);color:#15181b;transform:scale(.97)}
+.panel{width:100%;max-width:460px;display:grid;gap:10px}
+.param{background:var(--panel);border-radius:4px;padding:10px 14px;display:grid;gap:4px}
+.ph{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.95rem}
+.chk{display:flex;align-items:center;gap:6px;font-weight:500;font-size:.85rem;color:var(--muted);cursor:pointer}
+.chk input{accent-color:var(--brass);width:18px;height:18px;margin:0}
+.pr .chk input{width:18px;height:18px}
+.pr{display:grid;grid-template-columns:5.2em 1fr 4.8em;align-items:center;gap:8px;font-size:.85rem}
+.pr input{width:100%;accent-color:var(--brass);height:28px;margin:0}
+.pr output{color:var(--brass);text-align:right;font-variant-numeric:tabular-nums}
+.pr input.num,textarea{background:var(--field);color:var(--ink);border:1px solid var(--muted);border-radius:3px;padding:6px 8px;
+  font:inherit;font-size:1rem;user-select:text;-webkit-user-select:text;touch-action:auto}
+.pr input.num{height:38px;accent-color:auto}
+.pr input.num:invalid{border-color:#e5484d}
+textarea{width:100%;font:.72rem/1.3 monospace;resize:vertical}
+.btns{display:flex;gap:8px}
+.reset{background:none;border:1px solid var(--muted);color:var(--muted);border-radius:3px;padding:4px 10px;font:500 .8rem inherit;font-family:inherit;cursor:pointer}
+.prs{display:grid;grid-template-columns:5.6em 1fr 3.2em;align-items:center;gap:8px;font-size:.85rem}
+.prs output{color:var(--brass);text-align:right;font-size:.75rem}
+.reset:disabled{opacity:.35;cursor:default}
+.pset{display:flex;gap:6px;align-items:center}
+.pname{flex:1;min-width:0;background:var(--field);color:var(--ink);border:1px solid var(--muted);border-radius:3px;padding:6px 8px;font:inherit;font-size:.9rem;user-select:text;-webkit-user-select:text;touch-action:auto;opacity:.6}
+.pname.has{opacity:1;border-color:var(--brass)}
+.plist{display:grid;gap:6px;max-height:240px;overflow-y:auto;padding-right:2px;touch-action:pan-y}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* 公開版: 編集機能は隠し、プリセットは矢印で選ぶ */
+body:not(.pro) #panel,body:not(.pro) #presetTop,body:not(.pro) .row,body:not(.pro)>p:not(.note){display:none!important}
+#both{order:0}.sel{order:1}body>p.note{order:2}.notice{order:3}#proBox{order:4}.row{order:5}#presetTop{order:6}#panel{order:7}body>p:not(.note){order:8}
+#proBox{width:100%;max-width:396px;flex:0 0 auto;font-size:.8rem;color:var(--note)}
+#proBox summary{cursor:pointer;text-align:center;font-weight:700;padding:6px 0;font-size:.85rem}
+#proBox ul{margin:4px 0 8px;padding-left:1.3em;line-height:1.55}
+#proBox p{color:var(--note);text-align:left;font-size:.78rem;margin:4px 0}
+#proBox .buy{display:block;text-align:center;padding:11px;border:2px solid var(--brass);border-radius:4px;background:var(--panel);color:var(--ink);font-weight:700;text-decoration:none;margin:8px 0}
+#keyForm{display:flex;gap:8px;margin-top:8px}
+#keyIn{flex:1;min-width:0;height:44px;background:var(--field);color:var(--ink);border:1px solid var(--muted);border-radius:3px;padding:0 10px;font:inherit;font-size:.95rem;user-select:text;-webkit-user-select:text;touch-action:auto}
+#keyForm button,#offBtn{height:44px;padding:0 16px;border:2px solid var(--brass);border-radius:4px;background:var(--panel);color:var(--ink);font:700 .9rem inherit;font-family:inherit;cursor:pointer}
+#keyMsg{display:block;min-height:1.4em;margin-top:6px;font-weight:700;color:#7a1f1f}
+#keyMsg.ok{color:#1f5a2a}
+#skins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.skin{height:62px;border:2px solid transparent;border-radius:4px;color:#fff;font:700 .78rem/1.2 inherit;font-family:inherit;cursor:pointer;text-shadow:0 1px 2px #000;padding:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px}
+.skin[aria-pressed=true]{border-color:#fff;outline:2px solid #000}
+#custom{margin:6px 0}
+#custom input[type=color]{margin-left:auto;width:56px;height:34px;padding:0;border:1px solid var(--muted);border-radius:3px;background:none;cursor:pointer}
+.imgrow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.8rem;color:var(--note)}
+.imgrow span{flex:1}
+.filebtn,.mini{height:36px;padding:0 14px;display:inline-flex;align-items:center;border:2px solid var(--brass);border-radius:4px;background:var(--panel);color:var(--ink);font:700 .8rem inherit;font-family:inherit;cursor:pointer}
+.mini{font-weight:500}
+#cMsg{display:block;min-height:1.2em;font-weight:700;color:#7a1f1f;font-size:.78rem}
+#offBtn{height:36px;font-size:.78rem;font-weight:500;margin-top:6px;background:none;color:var(--note);border-color:var(--note)}
+#proBox label.f{display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--note);font-size:.8rem;line-height:1.4}
+#proBox label.f input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;accent-color:var(--brass)}
+#proBox label.f input[type=range]{flex:1;min-width:0;accent-color:var(--brass)}
+#s2cap{width:100%;height:42px;border:2px solid var(--brass);border-radius:4px;background:var(--panel);color:var(--ink);font:700 .85rem inherit;font-family:inherit;cursor:pointer;margin:4px 0}
+#s2capMsg{display:block;min-height:1.2em;font-weight:700;color:#1f5a2a;font-size:.78rem}
+#s2ref{width:100%;height:42px;background:var(--field);color:var(--ink);border:1px solid var(--muted);border-radius:3px;padding:0 8px;font:inherit;font-size:.9rem;margin:4px 0}
+#proBox h4{margin:10px 0 2px;font-size:.82rem;color:var(--note)}
+.main.s2on .plate::before{content:'▼';position:absolute;left:0;right:0;bottom:11%;text-align:center;font-size:1.3rem;color:rgba(255,255,255,.3);pointer-events:none}
+.main.s2 .plate::after{content:'2段目';position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:700 1.7rem/1 inherit;letter-spacing:.2em;color:#fff;text-shadow:0 2px 5px #000;pointer-events:none}
+.main.on{transform:translateY(calc(7px + var(--sink,0)*18px)) scale(calc(1 - var(--sink,0)*.045))}
+.main.s2{filter:drop-shadow(0 0 0 #0b0c0e) drop-shadow(0 2px 5px rgba(0,0,0,.6)) brightness(1.15)}
+.main{height:max(300px,calc(100vh - 250px));height:max(300px,calc(100dvh - 250px))}
+.sel{display:flex;align-items:stretch;gap:10px;width:100%;max-width:396px;flex:0 0 auto}
+.arrow{flex:0 0 64px;height:56px;border:2px solid var(--brass);border-radius:4px;background:var(--panel);color:var(--ink);
+  font:700 1.3rem/1 inherit;font-family:inherit;cursor:pointer;touch-action:manipulation;transition:transform .06s,background .06s}
+.arrow:active{background:var(--brass);color:#15181b;transform:scale(.96)}
+.pill{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;height:56px;border:1px solid var(--brass-d);border-radius:4px;
+  background:var(--field);color:var(--ink);font:700 1.25rem/1 inherit;font-family:inherit;letter-spacing:.04em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 10px}
+body > p.note{font-size:.75rem;color:var(--note);display:block!important}
+select.pill{appearance:none;-webkit-appearance:none;cursor:pointer;text-align:center;text-align-last:center;padding:0 30px 0 12px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23c9ced5' stroke-width='2'/></svg>");background-repeat:no-repeat;background-position:right 11px center}
+select.pill option{background:var(--field);color:#eef0f3}
+.notice{width:100%;max-width:396px;flex:0 0 auto;font-size:.75rem;line-height:1.5;color:var(--note)}
+.notice summary{cursor:pointer;text-align:center;font-weight:700;padding:4px 0}
+.notice ul{margin:4px 0 0;padding-left:1.3em}
+</style>
+</head>
+<body>
+<button class="main" id="both" aria-label="音を同時に鳴らす"><span class="plate"></span></button>
+<div class="sel">
+  <button type="button" class="arrow" id="pprev" aria-label="前のプリセット">◀</button>
+  <select class="pill" id="pname" aria-label="プリセットを選ぶ"></select>
+  <button type="button" class="arrow" id="pnext" aria-label="次のプリセット">▶</button>
+</div>
+<p class="note">非公式の模擬音です。公道・公共の場では使えません。音量にご注意ください。</p>
+<details class="notice"><summary>ご利用上の注意</summary><ul>
+<li>非公式のアプリです。実在の鉄道会社・車両・製品とは関係ありません。</li>
+<li>鉄道の警笛をイメージして、シンセサイザーで合成した模擬音です。録音は使っていません。</li>
+<li>公道や、駅・踏切の近くなど公共の場では鳴らさないでください。本物の警笛と間違われるおそれがあります。</li>
+<li>大きな音量で聞くと、耳を痛めます。はじめは音量を下げてください。</li>
+<li>近隣の迷惑にならないよう、使う場所と時間に配慮してください。</li>
+</ul></details>
+<section id="proBox"><details id="proDet"><summary id="proSum">🔒 有料版(編集・スキン) 498円</summary>
+<div id="proLocked">
+<ul><li>音の編集(音1〜4、全体の効果)</li><li>自分のプリセットの保存(100個)</li><li>スキン(ペダルと画面の色)</li></ul>
+<p>買い切りです。キーを買うと、この端末で解除できます(1つのキーで、5台まで)。</p>
+<a class="buy" id="buy" href="#" target="_blank" rel="noopener">キーを買う(498円)</a>
+<form id="keyForm" autocomplete="off"><input id="keyIn" type="text" inputmode="latin" autocapitalize="off" spellcheck="false" placeholder="ライセンスキーを入力"><button type="submit">解除</button></form>
+<output id="keyMsg" aria-live="polite"></output>
+</div>
+<div id="proOpen" hidden>
+<h4>2段目の警笛</h4>
+<label class="f"><input type="checkbox" id="s2on"><span>ペダルを踏んだまま、指を下へすべらせると、2段目の警笛が重なって鳴ります(リバーブなどの効果も、1段目と別々です)</span></label>
+<select id="s2ref" aria-label="2段目の警笛"></select>
+<button type="button" id="s2cap">今の設定を2段目に登録する</button>
+<output id="s2capMsg"></output>
+<p>内蔵のプリセットは、出荷時のままです。音量などを直した音を2段目に使うときは、画面の設定を直してから、このボタンを押してください(または、プリセットに保存して「自分のプリセット」から選びます)。</p>
+<label class="f"><span>2段目の音量(1段目より)</span><input type="range" id="s2vol" min="50" max="250" step="5"><output id="s2volv"></output></label>
+<label class="f"><span>すべらせる距離</span><input type="range" id="s2dist" min="30" max="140" step="5"><output id="s2distv"></output></label>
+<h4>スキン</h4><div id="skins"></div>
+<div id="custom"><h4>カスタム(自分で作る)</h4>
+<label class="f"><span>背景の色</span><input type="color" id="cBg"></label>
+<label class="f"><span>ペダルの色</span><input type="color" id="cPed"></label>
+<label class="f"><span>パネルの色</span><input type="color" id="cPanel"></label>
+<label class="f"><span>強調の色</span><input type="color" id="cAcc"></label>
+<div class="imgrow"><span>背景の画像</span><label class="filebtn">選ぶ<input type="file" accept="image/*" id="fBg" hidden></label><button type="button" class="mini" id="xBg">やめる</button></div>
+<div class="imgrow"><span>ペダルの画像</span><label class="filebtn">選ぶ<input type="file" accept="image/*" id="fPed" hidden></label><button type="button" class="mini" id="xPed">やめる</button></div>
+<output id="cMsg"></output>
+<p>選んだ画像は、この端末のブラウザの中だけに保存されます(外へ送りません)。大きい画像は、自動で小さくします。</p></div>
+<button type="button" id="offBtn">この端末の解除を外す</button>
+</div>
+</details></section>
+<div class="row">
+  <button class="small" data-f="390"></button>
+  <button class="small" data-f="320"></button>
+  <button class="small" data-f="480" hidden></button>
+  <button class="small" data-f="600" hidden></button>
+</div>
+<div class="panel" id="panel"></div>
+<p>「共通」にチェックすると、各音が同じ値になります。<br>音が出ない時はマナーモードを解除してください。</p>
+
+<script>
+/* 内部の音ID（保存データとの互換のため 390 / 320 / 480 のまま）。実際の周波数は HZ で持つ。 */
+const SLOTS = [390, 320, 480, 600];                 // 3つ目(480)は初期状態で無効
+const HZ = {390:390, 320:320, 480:480, 600:600};
+const ENABLED = {390:true, 320:true, 480:false, 600:false};
+const HZ_MIN = 20, HZ_MAX = 5000;
+const fmtHz = h => (Number.isInteger(h) ? h : +h.toFixed(2)) + 'Hz';
+const fmtF = f => f >= 1000 ? (f/1000).toFixed(2)+'kHz' : Math.round(f)+'Hz';
+
+const PARAMS = [
+  {k:'vol',    name:'音量',                          min:0, max:100, step:1,    def:80,   shared:false, fmt:v=>v+'%'},
+  {k:'wsaw',   name:'のこぎり波の割合',              min:0, max:100, step:1,    def:0,    shared:true,  fmt:v=>v+'%'},
+  {k:'wsq',    name:'矩形波の割合',                  min:0, max:100, step:1,    def:100,  shared:true,  fmt:v=>v+'%'},
+  {k:'wtri',   name:'三角波の割合',                  min:0, max:100, step:1,    def:0,    shared:true,  fmt:v=>v+'%'},
+  {k:'wsin',   name:'正弦波の割合',                  min:0, max:100, step:1,    def:0,    shared:true,  fmt:v=>v+'%'},
+  {k:'bright', name:'明るさ(通す倍音の上限=基音の何倍)', min:1, max:40, step:0.5, def:5, shared:true, fmt:v=>'×'+v},
+  {k:'vibd',   name:'音程の揺れの深さ',            min:0, max:50,  step:0.5,  def:3,    shared:true,  fmt:v=>v.toFixed(1)+'セント'},
+  {k:'vibr',   name:'音程の揺れの速さ',            min:0.1, max:20, step:0.1, def:5,    shared:true,  fmt:v=>v.toFixed(1)+'Hz'},
+  {k:'vibn',   name:'音程のランダムなゆらぎ',      min:0, max:50,  step:0.5,  def:0,    shared:true,  fmt:v=>v.toFixed(1)+'セント'},
+  {k:'nz',     name:'ノイズの量(シャリ感)',        min:0, max:100, step:1,    def:0,    shared:true,  fmt:v=>v+'%'},
+  {k:'nzf',    name:'ノイズの中心周波数',          min:1000, max:12000, step:100, def:5000, shared:true, fmt:v=>fmtF(v)},
+  {k:'beat',   name:'ビブラート周波数',          min:0, max:40,  step:0.1,  def:0,    shared:true,  fmt:v=>v?v.toFixed(1)+'Hz':'なし'},
+  {k:'depth',  name:'ビブラートの深さ',          min:0, max:100, step:1,    def:100,  shared:true,  fmt:v=>v+'%'},
+  {k:'pow',    name:'ビブラートの鋭さ',          min:0.2, max:2, step:0.1,  def:1,    shared:true,  fmt:v=>v.toFixed(1)+'乗'},
+  {k:'att',    name:'立ち上がり時間',                min:0, max:1,   step:0.01, def:0.05, shared:true,  fmt:v=>v.toFixed(2)+'秒'},
+  {k:'acurve', name:'立ち上がりの鋭さ(1=直線)',      min:1, max:10,  step:0.1,  def:1,    shared:true,  fmt:v=>v.toFixed(1)},
+  {k:'hold',   name:'離しても鳴り続ける時間(短押しは比例)', min:0, max:5, step:0.05, def:0, shared:true, fmt:v=>v.toFixed(2)+'秒'},
+  {k:'shortT', name:'短押しとみなす時間(以下なら余韻を短縮)', min:0, max:1, step:0.01, def:0, shared:true, fmt:v=>v ? v.toFixed(2)+'秒' : 'なし'},
+  {k:'shortR', name:'短押しのときの余韻の長さ',       min:0, max:100, step:1,  def:30, shared:true, fmt:v=>v+'%'},
+  {k:'rel',    name:'フェードアウト時間',            min:0, max:3,   step:0.05, def:0.3,  shared:true,  fmt:v=>v.toFixed(2)+'秒'}
+];
+const P = {390:{}, 320:{}, 480:{}, 600:{}};
+const shared = {};
+PARAMS.forEach(q=>{ shared[q.k] = q.shared; SLOTS.forEach(s=>P[s][q.k] = q.def); });
+
+/* ---------- ミックス全体の設定値 ---------- */
+const REV  = {mix:0, time:2, damp:50};          // リバーブ（初期は量0＝オフ）
+const ECHO = {mix:0, time:300, fb:40};          // エコー（time=ms、初期は量0＝オフ）
+const HPF = {f:20}, hpfNodes = [];             // 低域カット（初期20Hz＝実質オフ）
+const LPF  = {f:12000}, lpfNodes = [];          // 出力最終段のLPF
+const TUNE = {pct:100};                         // チューニング（A=440Hzを100%とした基準ピッチの倍率）
+const tuneK = () => TUNE.pct/100;
+
+/* ---------- 音声 ---------- */
+const LEVEL = {pct:70};
+/* オーバードライブ（ミックスの最後。初期は量0＝オフ） */
+const OD = {mix:0, drive:50, tone:5000, level:35, bias:0};
+const ATK = {on:0, start:0.5, mult:1};          // 立ち上がり連動の倍音（初期は無効）
+let odDry, odWet, odPre, odShaper, odTone, odPost;
+function odCurve(){                               // tanhで経だらかに潰す。bias>0で上下非対称（偶数倍音を足す）
+  const N = 8192, c = new Float32Array(N), b = OD.bias/100;
+  for(let i=0;i<N;i++){ const u = (i/(N-1)*2-1)*4; c[i] = Math.tanh(u + b) - Math.tanh(b); }
+  return c;
+}
+function applyOD(k){
+  if(!odDry) return;
+  const T = ctx.currentTime;
+  if(k === 'bias') odShaper.curve = odCurve();
+  odDry.gain.setTargetAtTime(1 - OD.mix/100, T, 0.02); odWet.gain.setTargetAtTime(OD.mix/100, T, 0.02);
+  odPre.gain.setTargetAtTime(Math.pow(10, OD.drive/100*1.8)*0.25, T, 0.02);     // ドライブ 1〜63倍
+  odTone.frequency.setTargetAtTime(OD.tone, T, 0.02);
+  odPost.gain.setTargetAtTime(OD.level/100, T, 0.02);
+}                          // 出力レベル（割れ防止）
+let ctx, master, revConv, revWet, echoDelay, echoFb, echoWet;
+function masterTarget(){                          // 有効な音が多いほど自動で下げる（2音を基準）
+  const n = (window.__nA != null) ? window.__nA : SLOTS.filter(s=>ENABLED[s]).length;
+  return 0.5 * (LEVEL.pct/100) / Math.sqrt(Math.max(1, n/2));
+}
+function updateMaster(){ if(ctx) master.gain.setTargetAtTime(masterTarget(), ctx.currentTime, 0.02); }
+function softClipCurve(){                         // 0.8を超えるとなめらかに潰し、最大でも±1に収める
+  const N = 4096, c = new Float32Array(N);
+  for(let i=0;i<N;i++){ const x = (i/(N-1)*2-1)*2, a = Math.abs(x); c[i] = a <= 0.8 ? x : Math.sign(x)*(0.8 + 0.2*Math.tanh((a-0.8)/0.2)); }
+  return c;
+}
+function makeIR(time, damp){                     // 減衰するノイズで残響を生成
+  const sr = ctx.sampleRate, len = Math.floor(sr*Math.max(time,0.1)), buf = ctx.createBuffer(2, len, sr);
+  const a = 1 - 0.95*(damp/100), fade = sr*0.004;
+  for(let ch=0; ch<2; ch++){
+    const d = buf.getChannelData(ch); let lp = 0;
+    for(let i=0;i<len;i++){
+      lp += ((Math.random()*2-1) - lp) * a;
+      d[i] = lp * Math.exp(-6.9*i/len) * Math.min(1, i/fade);
+    }
+  }
+  return buf;
+}
+function makeWave(p){                            // のこぎり・矩形・三角・正弦を配合比率で混ぜた波形
+  const N = 64, re = new Float32Array(N+1), im = new Float32Array(N+1);
+  const w = [p.wsaw, p.wsq, p.wtri, p.wsin].map(x=>x/100);
+  const sum = w[0]+w[1]+w[2]+w[3], sc = sum > 0 ? 1/sum : 0;      // 合計が100%でなくても比率のまま配合（音量は一定）
+  for(let n=1;n<=N;n++){
+    let b = w[0]*(n%2 ? 1 : -1)*(2/Math.PI)/n;                     // のこぎり波: 全倍音
+    if(n%2){                                                        // 奇数倍音のみ
+      b += w[1]*(4/Math.PI)/n;                                      // 矩形波
+      b += w[2]*(8/(Math.PI*Math.PI))*(((n-1)/2)%2 ? -1 : 1)/(n*n); // 三角波
+    }
+    if(n === 1) b += w[3];                                          // 正弦波
+    im[n] = b*sc;
+  }
+  return ctx.createPeriodicWave(re, im, {disableNormalization:true});
+}
+const volNode = {}, volNode2 = {}, active = new Set();
+let noiseBuf, wanderBuf;
+function getNoise(){                              // 左右で別々の白色ノイズ（2秒ループ）
+  if(!noiseBuf){ const sr = ctx.sampleRate, n = Math.floor(sr*2); noiseBuf = ctx.createBuffer(2, n, sr);
+    for(let c=0;c<2;c++){ const d = noiseBuf.getChannelData(c); for(let i=0;i<n;i++) d[i] = Math.random()*2-1; } }
+  return noiseBuf;
+}
+function getWander(){                             // ゆっくり不規則に変わる値（8秒ループ、約3Hz刻みの乱数を滑らかにつなぐ）
+  if(!wanderBuf){ const sr = 8000, n = sr*8, pts = 24, r = [];
+    wanderBuf = ctx.createBuffer(1, n, sr); const d = wanderBuf.getChannelData(0);
+    for(let k=0;k<pts;k++) r.push(Math.random()*2-1); r.push(r[0]);
+    for(let i=0;i<n;i++){ const x = i/n*pts, k = Math.floor(x), u = (1-Math.cos(Math.PI*(x-k)))/2; d[i] = r[k]*(1-u) + r[k+1]*u; } }
+  return wanderBuf;
+}
+
+/* 2段目専用の効果系統(リバーブ・エコー・HPF・LPF・オーバードライブ)。出力は共通のリミッターに合流する */
+function buildB(lim){
+  const inp = ctx.createGain(), comp = ctx.createDynamicsCompressor(); comp.attack.value = 0.001;
+  inp.connect(comp);
+  const conv = ctx.createConvolver(), rwet = ctx.createGain(); rwet.gain.value = 0; conv.buffer = makeIR(1, 50);
+  inp.connect(conv); conv.connect(rwet); rwet.connect(comp);
+  const dl = ctx.createDelay(3), tone = ctx.createBiquadFilter(), fb = ctx.createGain(), ew = ctx.createGain();
+  tone.type = 'lowpass'; tone.frequency.value = 5000; fb.gain.value = 0; ew.gain.value = 0;
+  inp.connect(dl); dl.connect(tone); tone.connect(fb); fb.connect(dl); dl.connect(ew); ew.connect(comp);
+  let node = comp; const hp = [], lp = [];
+  [0.5098, 0.6013, 0.9, 2.5629].forEach(q=>{ const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 20; f.Q.value = q; node.connect(f); node = f; hp.push(f); });
+  [0.5098, 0.6013, 0.9, 2.5629].forEach(q=>{ const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.min(12000, ctx.sampleRate*0.45); f.Q.value = q; node.connect(f); node = f; lp.push(f); });
+  const odIn = ctx.createGain(), odOut = ctx.createGain(), dry = ctx.createGain(), wet = ctx.createGain(), pre = ctx.createGain(), post = ctx.createGain();
+  const shaper = ctx.createWaveShaper(), dc = ctx.createBiquadFilter(), otone = ctx.createBiquadFilter();
+  shaper.oversample = '4x'; dc.type = 'highpass'; dc.frequency.value = 20; otone.type = 'lowpass'; otone.Q.value = 0;
+  node.connect(odIn); odIn.connect(dry); dry.connect(odOut);
+  odIn.connect(pre); pre.connect(shaper); shaper.connect(dc); dc.connect(otone); otone.connect(post); post.connect(wet); wet.connect(odOut);
+  odOut.connect(lim);
+  return {input:inp, conv, rwet, dl, fb, ew, hp, lp, dry, wet, pre, shaper, otone, post, irKey:''};
+}
+function setB(s, n2){
+  const B = window.__B; if(!B || !ctx) return; const T = ctx.currentTime;
+  const rev = Object.assign({mix:0, time:2, damp:50}, s.rev), echo = Object.assign({mix:0, time:300, fb:40}, s.echo),
+        od = Object.assign({mix:0, drive:50, tone:5000, level:35, bias:0}, s.od), pct = (s.level && typeof s.level.pct === 'number') ? s.level.pct : 70;
+  const key = rev.time + ',' + rev.damp; if(key !== B.irKey){ B.conv.buffer = makeIR(rev.time, rev.damp); B.irKey = key; }
+  B.rwet.gain.setValueAtTime(rev.mix/100, T);
+  B.dl.delayTime.setValueAtTime(echo.time/1000, T); B.fb.gain.setValueAtTime(echo.fb/100, T); B.ew.gain.setValueAtTime(echo.mix/100, T);
+  const hf = Math.max(typeof s.hpf === 'number' ? s.hpf : 20, 20), lf = Math.min(typeof s.lpf === 'number' ? s.lpf : 12000, ctx.sampleRate*0.45);
+  B.hp.forEach(f=>f.frequency.setValueAtTime(hf, T)); B.lp.forEach(f=>f.frequency.setValueAtTime(lf, T));
+  const N = 8192, c = new Float32Array(N), b = od.bias/100;
+  for(let i=0;i<N;i++){ const u = (i/(N-1)*2-1)*4; c[i] = Math.tanh(u + b) - Math.tanh(b); }
+  B.shaper.curve = c;
+  B.dry.gain.setValueAtTime(1 - od.mix/100, T); B.wet.gain.setValueAtTime(od.mix/100, T);
+  B.pre.gain.setValueAtTime(Math.pow(10, od.drive/100*1.8)*0.25, T); B.otone.frequency.setValueAtTime(od.tone, T); B.post.gain.setValueAtTime(od.level/100, T);
+  B.input.gain.cancelScheduledValues(T); B.input.gain.setValueAtTime(0.5*(pct/100)/Math.sqrt(Math.max(1, n2/2)) * (window.__s2gain || 1), T);
+}
+function init(){
+  if(!ctx){
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = masterTarget();
+    const comp = ctx.createDynamicsCompressor(); comp.attack.value = 0.001;
+    master.connect(comp);
+    // リバーブ（センド）
+    revConv = ctx.createConvolver(); revConv.buffer = makeIR(REV.time, REV.damp);
+    revWet = ctx.createGain(); revWet.gain.value = REV.mix/100;
+    master.connect(revConv); revConv.connect(revWet); revWet.connect(comp);
+    // エコー（センド。フィードバックの中で高域を少しずつ落とす）
+    echoDelay = ctx.createDelay(3); echoDelay.delayTime.value = ECHO.time/1000;
+    const echoTone = ctx.createBiquadFilter(); echoTone.type = 'lowpass'; echoTone.frequency.value = 5000;
+    echoFb = ctx.createGain(); echoFb.gain.value = ECHO.fb/100;
+    echoWet = ctx.createGain(); echoWet.gain.value = ECHO.mix/100;
+    master.connect(echoDelay); echoDelay.connect(echoTone); echoTone.connect(echoFb); echoFb.connect(echoDelay);
+    echoDelay.connect(echoWet); echoWet.connect(comp);
+    // comp → LPF（8次≈48dB/oct）→ リミッター → 出力
+    let node = comp;
+    // comp → HPF（8次≈ 48dB/oct）→ LPF → リミッター
+    [0.5098, 0.6013, 0.9, 2.5629].forEach(q=>{ const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = Math.max(HPF.f, 20); f.Q.value = q; node.connect(f); node = f; hpfNodes.push(f); });
+    [0.5098, 0.6013, 0.9, 2.5629].forEach(q=>{ const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.min(LPF.f, ctx.sampleRate*0.45); f.Q.value = q; node.connect(f); node = f; lpfNodes.push(f); });
+    // オーバードライブ: LPFの後・リミッターの前（ドライと歪ませた音を混ぜる）
+    const odIn = ctx.createGain(), odOut = ctx.createGain();
+    odDry = ctx.createGain(); odWet = ctx.createGain(); odPre = ctx.createGain(); odPost = ctx.createGain();
+    odShaper = ctx.createWaveShaper(); odShaper.curve = odCurve(); odShaper.oversample = '4x';
+    const odDc = ctx.createBiquadFilter(); odDc.type = 'highpass'; odDc.frequency.value = 20;     // 偏りで出る直流分を除去
+    odTone = ctx.createBiquadFilter(); odTone.type = 'lowpass'; odTone.Q.value = 0;
+    node.connect(odIn);
+    odIn.connect(odDry); odDry.connect(odOut);
+    odIn.connect(odPre); odPre.connect(odShaper); odShaper.connect(odDc); odDc.connect(odTone); odTone.connect(odPost); odPost.connect(odWet); odWet.connect(odOut);
+    node = odOut;
+    applyOD('bias');
+    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
+    const pre = ctx.createGain(); pre.gain.value = 0.5;               // 入力±2まで受け止める
+    const sc = ctx.createWaveShaper(); sc.curve = softClipCurve(); sc.oversample = '2x';
+    node.connect(lim); lim.connect(pre); pre.connect(sc); sc.connect(ctx.destination);   // 最終段: ソフトクリップ（どんなときも割れない）
+    SLOTS.forEach(s=>{ const g = ctx.createGain(); g.gain.value = P[s].vol/100; g.connect(master); volNode[s] = g; const g2 = ctx.createGain(); g2.gain.value = 1; g2.connect((window.__B || (window.__B = buildB(lim))).input); volNode2[s] = g2; });
+  }
+  if(ctx.state !== 'running') ctx.resume();
+}
+function curve(n){
+  const N = 1024, c = new Float32Array(N);
+  for(let i=0;i<N;i++){ const x = i/(N-1)*2-1; c[i] = Math.pow((1+x)/2, n); }
+  return c;
+}
+const wkey = p => [p.wsaw, p.wsq, p.wtri, p.wsin].join();
+function start(slot){
+  const p = P[slot], hz = HZ[slot]*tuneK(), t = ctx.currentTime, att = Math.max(p.att, 0.005);
+  const out = ctx.createGain(); out.gain.setValueAtTime(0,t);
+  const k = Math.max(p.acurve, 1), N = 24;
+  for(let i=1;i<=N;i++){ const x = i/N; out.gain.linearRampToValueAtTime(0.4*(1-Math.pow(1-x,k)), t+att*x); }
+  const lp = ctx.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=2;
+  const br = Math.max(p.bright, 0.5);
+  if(ATK.on){        // 立ち上がり連動: 鳴りはじめは低く閉じて、立ち上がり時間に比例して通常の明るさまで開く
+    lp.frequency.setValueAtTime(Math.min(hz*ATK.start,18000),t);
+    lp.frequency.exponentialRampToValueAtTime(Math.min(hz*br,18000),t+Math.max(att*ATK.mult,0.01));
+  } else {
+    lp.frequency.setValueAtTime(Math.min(hz*br*0.4,18000),t);
+    lp.frequency.exponentialRampToValueAtTime(Math.min(hz*br*1.4,18000),t+0.09);
+    lp.frequency.exponentialRampToValueAtTime(Math.min(hz*br,18000),t+0.35);
+  }
+  const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+  const pw = makeWave(p); o1.setPeriodicWave(pw); o2.setPeriodicWave(pw);
+  o1.frequency.value = hz; o2.frequency.value = hz; o2.detune.value = 6;
+  const lfo = ctx.createOscillator(), lg = ctx.createGain();
+  lfo.frequency.value = p.vibr; lg.gain.value = p.vibd; lfo.connect(lg); lg.connect(o1.detune); lg.connect(o2.detune);
+  const wsrc = ctx.createBufferSource(), wg = ctx.createGain();            // ランダムなゆらぎ（音程）
+  wsrc.buffer = getWander(); wsrc.loop = true; wg.gain.value = p.vibn; wsrc.connect(wg); wg.connect(o1.detune); wg.connect(o2.detune);
+  o1.connect(lp); o2.connect(lp);
+  const am = ctx.createGain(), amLfo = ctx.createOscillator(), amDepth = ctx.createGain();
+  const d = p.beat > 0 ? p.depth/100 : 0;
+  am.gain.value = 1-d; amDepth.gain.value = d; amLfo.frequency.value = p.beat || 1;
+  const shaper = ctx.createWaveShaper(); shaper.curve = curve(p.pow);
+  amLfo.connect(shaper); shaper.connect(amDepth); amDepth.connect(am.gain);
+  lp.connect(am); am.connect(out);
+  out.connect((window.__L2 ? volNode2 : volNode)[slot]);
+  let nsrc = null, ng = null, nbp = null;          // 広帯域ノイズ（シャリ感）。左右で別のノイズ
+  if(p.nz > 0){
+    nsrc = ctx.createBufferSource(); nsrc.buffer = getNoise(); nsrc.loop = true;
+    nbp = ctx.createBiquadFilter(); nbp.type = 'bandpass'; nbp.frequency.value = p.nzf; nbp.Q.value = 0.4;
+    ng = ctx.createGain(); ng.gain.value = Math.pow(p.nz/100, 2)*0.6;
+    nsrc.connect(nbp); nbp.connect(ng); ng.connect(out);
+    nsrc.start(t, Math.random()*1.5);
+  }
+  [o1,o2,lfo,amLfo].forEach(n=>n.start(t)); wsrc.start(t, Math.random()*8);
+  const v = {o1, o2, lfo, lg, wg, ng, nbp, am, amLfo, amDepth, shaper, pow:p.pow, wk:wkey(p), slot, stop(){
+    const q = P[slot], now = ctx.currentTime, sh = (q.shortT > 0 && now - t <= q.shortT) ? q.shortR/100 : 1, r = Math.max(q.rel*sh, 0.03);
+    const ratio = Math.min((now - t)/att, 1);
+    const cur = 0.4*(1-Math.pow(1-ratio,k)), n = now + q.hold*ratio*sh;
+    out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(cur, now);
+    out.gain.setValueAtTime(cur, n);
+    out.gain.setTargetAtTime(0, n, r/4);
+    [o1,o2,lfo,amLfo].forEach(x=>x.stop(n + r*1.6 + 0.05));
+    wsrc.stop(n + r*1.6 + 0.05); if(nsrc) nsrc.stop(n + r*1.6 + 0.05);
+    active.delete(v);
+  }};
+  active.add(v); return v;
+}
+function live(slot){
+  if(!ctx) return;
+  const p = P[slot], T = ctx.currentTime, d = p.beat > 0 ? p.depth/100 : 0;
+  volNode[slot].gain.setTargetAtTime(p.vol/100, T, 0.01);
+  active.forEach(v=>{ if(v.slot !== slot) return;
+    const wk = wkey(p); if(v.wk !== wk){ const pw = makeWave(p); v.o1.setPeriodicWave(pw); v.o2.setPeriodicWave(pw); v.wk = wk; }
+    v.o1.frequency.setTargetAtTime(HZ[slot]*tuneK(), T, 0.01); v.o2.frequency.setTargetAtTime(HZ[slot]*tuneK(), T, 0.01);
+    v.lfo.frequency.setTargetAtTime(p.vibr, T, 0.02); v.lg.gain.setTargetAtTime(p.vibd, T, 0.02); v.wg.gain.setTargetAtTime(p.vibn, T, 0.02);
+    if(v.ng){ v.ng.gain.setTargetAtTime(Math.pow(p.nz/100, 2)*0.6, T, 0.02); v.nbp.frequency.setTargetAtTime(p.nzf, T, 0.05); }
+    v.am.gain.setTargetAtTime(1-d, T, 0.02); v.amDepth.gain.setTargetAtTime(d, T, 0.02);
+    if(v.pow !== p.pow){ v.shaper.curve = curve(p.pow); v.pow = p.pow; }
+    v.amLfo.frequency.setTargetAtTime(p.beat || 1, T, 0.02);
+  });
+}
+
+/* ---------- 押している間だけ鳴らす ---------- */
+const held = {}, voices = {}, keyEls = {};
+function press(key, slots, id, el){
+  init();
+  const set = held[key] || (held[key] = new Set());
+  if(set.size === 0){ voices[key] = slots.filter(s=>ENABLED[s]).map(start); keyEls[key] = el; el.classList.add('on'); }
+  set.add(id);
+}
+function release(key, id){
+  const set = held[key]; if(!set || !set.has(id)) return;
+  set.delete(id);
+  if(set.size === 0){ voices[key].forEach(v=>v.stop()); voices[key] = null; keyEls[key].classList.remove('on'); }
+}
+function releaseAll(){ Object.keys(held).forEach(k=>[...held[k]].forEach(id=>release(k,id))); }
+function bind(el, key, slots){
+  el.addEventListener('pointerdown', e=>{ e.preventDefault(); el.setPointerCapture(e.pointerId); press(key,slots,e.pointerId,el); });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev, e=>release(key,e.pointerId)));
+  el.addEventListener('contextmenu', e=>e.preventDefault());
+  el.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.repeat){ e.preventDefault(); press(key,slots,'enter',el); } });
+  el.addEventListener('keyup', e=>{ if(e.key==='Enter') release(key,'enter'); });
+}
+const mainBtn = document.getElementById('both');
+bind(mainBtn, 'both', SLOTS);
+const smallBtns = [...document.querySelectorAll('.small')];
+smallBtns.forEach(b=>bind(b, b.dataset.f, [+b.dataset.f]));
+// PC: スペースキーで 有効な音を同時に
+const isTyping = e => e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && ['text','color','file'].includes(e.target.type));
+// Enterキーでも鳴らす(他のボタンやチェックボックスにフォーカスがあるときは、そちらの操作を優先)
+const keyId = e => e.code === 'Space' ? 'space' : (e.code === 'Enter' || e.code === 'NumpadEnter') ? 'enter'
+  : (e.key === '+' || e.code === 'NumpadAdd') ? 'plus' : null;       // 「+」キー(テンキーの+も)でも鳴らす
+const keyOk = e => { const id = keyId(e); if(!id || isTyping(e)) return null;
+  if(id === 'enter' && e.target !== mainBtn && ['BUTTON','INPUT','SELECT','A','SUMMARY'].includes(e.target.tagName)) return null; return id; };
+const downId = {};                                                   // 押したキー → 鳴らしたID(Shiftを先に離しても確実に止める)
+addEventListener('keydown', e=>{ const id = keyOk(e); if(!id) return; e.preventDefault(); downId[e.code] = id; if(!e.repeat) press('both', SLOTS, id, mainBtn); });
+addEventListener('keyup',   e=>{ const id = downId[e.code]; if(!id) return; delete downId[e.code]; e.preventDefault(); release('both', id); });
+addEventListener('blur', releaseAll);
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) releaseAll(); });
+
+/* ---------- 設定パネル ---------- */
+const panel = document.getElementById('panel'), ui = {}, hzInputs = {}, enCb = {};
+
+function updateLabels(){
+  smallBtns.forEach(b=>{ b.textContent = fmtHz(HZ[b.dataset.f]); b.hidden = !ENABLED[b.dataset.f]; });
+  PARAMS.forEach(q=>ui[q.k] && ui[q.k].layout());
+  updateMaster();
+  updateTuneNote();
+}
+function setHz(slot, val){
+  HZ[slot] = val; hzInputs[slot].value = val; updateLabels(); live(slot);
+}
+
+// 基音周波数
+const fbox = document.createElement('div'); fbox.className = 'param';
+fbox.innerHTML = '<div class="ph"><span>基音周波数</span></div>';
+SLOTS.forEach((s,i)=>{
+  const row = document.createElement('div'); row.className = 'pr';
+  const lab = document.createElement('span'), inp = document.createElement('input'), unit = document.createElement('output');
+  unit.textContent = 'Hz';
+  if(i >= 2){                                   // 音3はチェックで有効化
+    lab.className = 'chk'; const c = document.createElement('input'); c.type = 'checkbox'; c.checked = ENABLED[s]; enCb[s] = c;
+    lab.append(c, '音' + (i+1));
+    c.addEventListener('change', ()=>{ ENABLED[s] = c.checked; hzInputs[s].disabled = !c.checked; updateLabels(); c.blur(); });
+  } else lab.textContent = '音' + (i+1);
+  inp.type = 'number'; inp.className = 'num'; inp.min = HZ_MIN; inp.max = HZ_MAX; inp.step = 'any'; inp.inputMode = 'decimal'; inp.value = HZ[s];
+  inp.disabled = !ENABLED[s];
+  inp.addEventListener('input', ()=>{ const v = parseFloat(inp.value); if(v >= HZ_MIN && v <= HZ_MAX){ HZ[s] = v; updateLabels(); live(s); } });
+  inp.addEventListener('change', ()=>{ const v = parseFloat(inp.value); setHz(s, v >= HZ_MIN && v <= HZ_MAX ? v : HZ[s]); });
+  row.append(lab, inp, unit); fbox.append(row); hzInputs[s] = inp;
+});
+const hint = document.createElement('p'); hint.textContent = HZ_MIN + '〜' + HZ_MAX + 'Hz。鳴らしている最中も変えられます。';
+fbox.append(hint); panel.append(fbox);
+
+// チューニング（A=440Hzを100%として、すべての基音を一括でずらす）
+const TUNEDEF = [{k:'pct', name:'チューニング', min:90, max:110, step:0.1, fmt:v=>v.toFixed(1)+'%'}];
+const tuneNote = document.createElement('p');
+function updateTuneNote(){
+  const c = 1200*Math.log2(tuneK());
+  const list = SLOTS.map((s,i)=>[s,i]).filter(x=>ENABLED[x[0]]).map(x=>'音' + (x[1]+1) + ' ' + fmtHz(+(HZ[x[0]]*tuneK()).toFixed(1))).join(' / ');
+  tuneNote.textContent = 'A = ' + (440*tuneK()).toFixed(1) + 'Hz(' + (c >= 0 ? '+' : '') + c.toFixed(1) + 'セント)　実際の基音: ' + list;
+}
+const tuneFx = fxBox('チューニング(基準ピッチ・A=440Hzのとき100%)', TUNEDEF, TUNE, ()=>{ SLOTS.forEach(s=>live(s)); updateTuneNote(); });
+const tuneReset = document.createElement('button'); tuneReset.type = 'button'; tuneReset.className = 'reset'; tuneReset.textContent = '100%に戻す';
+tuneReset.addEventListener('click', ()=>{ tuneFx.fui.pct.inp.value = 100; tuneFx.fui.pct.inp.dispatchEvent(new Event('input')); });
+tuneFx.box.querySelector('.ph').append(tuneReset); tuneFx.box.append(tuneNote); updateTuneNote();
+
+// 出力レベル（割れ防止）
+const LEVELDEF = [{k:'pct', name:'出力レベル', min:10, max:100, step:1, fmt:v=>v+'%'}];
+const levelFx = fxBox('出力レベル(割れるときは下げる)', LEVELDEF, LEVEL, ()=>updateMaster());
+
+// 音ごとのパラメータ
+PARAMS.forEach(q=>{
+  const box = document.createElement('div'); box.className = 'param';
+  box.innerHTML = '<div class="ph"><span></span><label class="chk"><input type="checkbox">共通</label></div>';
+  box.querySelector('.ph span').textContent = q.name;
+  const cb = box.querySelector('input'); cb.checked = shared[q.k];
+  const rows = {};
+  SLOTS.forEach(s=>{
+    const row = document.createElement('div'); row.className = 'pr';
+    const lab = document.createElement('span'), inp = document.createElement('input'), out = document.createElement('output');
+    inp.type = 'range'; inp.min = q.min; inp.max = q.max; inp.step = q.step; inp.value = q.def;
+    row.append(lab, inp, out); box.append(row); rows[s] = {row, lab, inp, out};
+    inp.addEventListener('input', ()=>{
+      const val = +inp.value;
+      (shared[q.k] ? SLOTS : [s]).forEach(g=>set(g, val));
+    });
+  });
+  function set(s, val){ P[s][q.k] = val; rows[s].inp.value = val; rows[s].out.textContent = q.fmt(val); live(s); }
+  function layout(){
+    rows[390].lab.textContent = shared[q.k] ? '共通' : fmtHz(HZ[390]);
+    rows[320].lab.textContent = fmtHz(HZ[320]); rows[480].lab.textContent = fmtHz(HZ[480]); rows[600].lab.textContent = fmtHz(HZ[600]);
+    rows[320].row.hidden = shared[q.k];
+    rows[480].row.hidden = shared[q.k] || !ENABLED[480];
+    rows[600].row.hidden = shared[q.k] || !ENABLED[600];
+  }
+  cb.addEventListener('change', ()=>{
+    shared[q.k] = cb.checked;
+    if(cb.checked) SLOTS.slice(1).forEach(s=>set(s, P[390][q.k]));
+    layout(); cb.blur();
+  });
+  SLOTS.forEach(s=>{ rows[s].out.textContent = q.fmt(q.def); });
+  ui[q.k] = {cb, set, layout}; panel.append(box);
+});
+updateLabels();
+
+/* ---------- ミックス全体のエフェクト（共通ビルダー） ---------- */
+function fxBox(title, defs, obj, onChange){
+  const box = document.createElement('div'); box.className = 'param';
+  box.innerHTML = '<div class="ph"><span></span></div>'; box.querySelector('span').textContent = title;
+  const fui = {};
+  defs.forEach(r=>{
+    const row = document.createElement('div'); row.className = 'pr';
+    const lab = document.createElement('span'), inp = document.createElement('input'), out = document.createElement('output');
+    const lg = !!r.log;                                      // log:true なら、値が小さい側ほど細かく動かせる
+    const toPos = v => 1000*Math.log(v/r.min)/Math.log(r.max/r.min), fromPos = p => r.min*Math.pow(r.max/r.min, p/1000);
+    lab.textContent = r.name; inp.type = 'range'; inp.min = lg ? 0 : r.min; inp.max = lg ? 1000 : r.max; inp.step = lg ? 1 : r.step;
+    inp.value = lg ? toPos(obj[r.k]) : obj[r.k]; out.textContent = r.fmt(obj[r.k]);
+    inp.addEventListener('input', ()=>{ obj[r.k] = lg ? +fromPos(+inp.value).toFixed(2) : +inp.value; out.textContent = r.fmt(obj[r.k]); onChange(r.k); });
+    row.append(lab, inp, out); box.append(row); fui[r.k] = {inp, out};
+  });
+  panel.append(box); return {box, fui};
+}
+function loadFx(defs, src, fui){
+  if(!src) return;
+  defs.forEach(r=>{ const v = src[r.k];
+    if(typeof v === 'number'){
+      const c = Math.min(r.max, Math.max(r.min, v));
+      fui[r.k].inp.value = r.log ? 1000*Math.log(c/r.min)/Math.log(r.max/r.min) : c;
+      fui[r.k].inp.dispatchEvent(new Event('input'));
+    } });
+}
+
+// 立ち上がり連動の倍音（チェックで有効）
+const ATKDEF = [
+  {k:'start', name:'鳴りはじめの明るさ(基音の何倍)', min:0.1, max:4,  step:0.1, log:true, fmt:v=>'×' + v.toFixed(2)},
+  {k:'mult',  name:'開く時間(立ち上がり時間の何倍)', min:0.2, max:5,  step:0.1, fmt:v=>'×' + v.toFixed(1)}
+];
+const atkFx = fxBox('立ち上がり連動の倍音', ATKDEF, ATK, ()=>{});
+const atkLabel = document.createElement('label'); atkLabel.className = 'chk'; atkLabel.innerHTML = '<input type="checkbox">有効';
+const atkCb = atkLabel.querySelector('input');
+atkFx.box.querySelector('.ph').append(atkLabel);
+atkCb.addEventListener('change', ()=>{ ATK.on = atkCb.checked ? 1 : 0; atkCb.blur(); });
+const atkNote = document.createElement('p'); atkNote.textContent = '鳴りはじめを暗く(ローパスで閉じて)始め、立ち上がり時間に比例して、通常の明るさへ開きます。次に押したときから反映されます。';
+atkFx.box.append(atkNote);
+
+// リバーブ
+const REVDEF = [
+  {k:'mix',  name:'量',        min:0,   max:100, step:1,   fmt:v=>v+'%'},
+  {k:'time', name:'残響時間',  min:0.2, max:8,   step:0.1, fmt:v=>v.toFixed(1)+'秒'},
+  {k:'damp', name:'高域の減衰', min:0,   max:100, step:1,   fmt:v=>v+'%'}
+];
+let irTimer;
+const revFx = fxBox('リバーブ(ミックス全体)', REVDEF, REV, k=>{
+  if(!ctx) return;
+  if(k === 'mix') revWet.gain.setTargetAtTime(REV.mix/100, ctx.currentTime, 0.02);
+  else { clearTimeout(irTimer); irTimer = setTimeout(()=>{ revConv.buffer = makeIR(REV.time, REV.damp); }, 150); }
+});
+
+// エコー
+const ECHODEF = [
+  {k:'mix',  name:'量',            min:0,  max:100,  step:1,  fmt:v=>v+'%'},
+  {k:'time', name:'間隔',          min:20, max:2000, step:10, fmt:v=>v >= 1000 ? (v/1000).toFixed(2)+'秒' : v+'ms'},
+  {k:'fb',   name:'繰り返し回数',  min:0,  max:90,   step:1,  fmt:v=>v+'%'}
+];
+const echoFx = fxBox('エコー(ミックス全体)', ECHODEF, ECHO, k=>{
+  if(!ctx) return;
+  const T = ctx.currentTime;
+  if(k === 'mix') echoWet.gain.setTargetAtTime(ECHO.mix/100, T, 0.02);
+  else if(k === 'time') echoDelay.delayTime.setTargetAtTime(ECHO.time/1000, T, 0.05);
+  else echoFb.gain.setTargetAtTime(ECHO.fb/100, T, 0.02);
+});
+
+// HPF（低域カット）
+const h2f = v => 20*Math.pow(100, v/1000), f2h = f => 1000*Math.log(f/20)/Math.log(100);   // 20Hz〜2kHzの対数
+const hfmt = f => f <= 21 ? 'なし' : fmtF(f);
+const hpfBox = document.createElement('div'); hpfBox.className = 'param';
+hpfBox.innerHTML = '<div class="ph"><span>HPF(低域カット・ミックス全体)</span><button type="button" class="reset" id="hpfreset">解除</button></div>';
+const hpfRow = document.createElement('div'); hpfRow.className = 'pr';
+const hpfLab = document.createElement('span'), hpfInp = document.createElement('input'), hpfOut = document.createElement('output');
+hpfLab.textContent = 'カットオフ'; hpfInp.type = 'range'; hpfInp.min = 0; hpfInp.max = 1000; hpfInp.step = 1; hpfInp.value = f2h(HPF.f); hpfOut.textContent = hfmt(HPF.f);
+hpfInp.addEventListener('input', ()=>{
+  HPF.f = h2f(+hpfInp.value); hpfOut.textContent = hfmt(HPF.f);
+  if(ctx) hpfNodes.forEach(f=>f.frequency.setTargetAtTime(Math.max(HPF.f, 20), ctx.currentTime, 0.01));
+});
+hpfRow.append(hpfLab, hpfInp, hpfOut); hpfBox.append(hpfRow);
+const hpfNote = document.createElement('p'); hpfNote.textContent = 'カットオフより下を、1オクターブあたり約48dBで急に落とします。左端(20Hz)は実質オフです。'; hpfBox.append(hpfNote);
+hpfBox.querySelector('#hpfreset').addEventListener('click', ()=>{ hpfInp.value = 0; hpfInp.dispatchEvent(new Event('input')); });
+panel.append(hpfBox);
+
+// LPF
+const l2f = v => 1000*Math.pow(20, v/1000), f2l = f => 1000*Math.log(f/1000)/Math.log(20);   // 1kHz〜20kHzの対数
+const lbox = document.createElement('div'); lbox.className = 'param';
+lbox.innerHTML = '<div class="ph"><span>LPF(ローパス・ミックス全体)</span><button type="button" class="reset" id="lpfreset">12kHzに戻す</button></div>';
+const lrow = document.createElement('div'); lrow.className = 'pr';
+const llab = document.createElement('span'), linp = document.createElement('input'), lout = document.createElement('output');
+llab.textContent = 'カットオフ'; linp.type = 'range'; linp.min = 0; linp.max = 1000; linp.step = 1; linp.value = f2l(LPF.f); lout.textContent = fmtF(LPF.f);
+linp.addEventListener('input', ()=>{
+  LPF.f = l2f(+linp.value); lout.textContent = fmtF(LPF.f);
+  if(ctx) lpfNodes.forEach(f=>f.frequency.setTargetAtTime(Math.min(LPF.f, ctx.sampleRate*0.45), ctx.currentTime, 0.01));
+});
+lrow.append(llab, linp, lout); lbox.append(lrow);
+const lnote = document.createElement('p'); lnote.textContent = 'カットオフより上を、1オクターブあたり約48dBで急に落とします。'; lbox.append(lnote);
+lbox.querySelector('#lpfreset').addEventListener('click', ()=>{ linp.value = f2l(12000); linp.dispatchEvent(new Event('input')); });
+panel.append(lbox);
+
+// オーバードライブ（ミックスの最後）
+const ODDEF = [
+  {k:'mix',   name:'量',                 min:0,    max:100,   step:1,   fmt:v=>v+'%'},
+  {k:'drive', name:'ドライブ(歪みの深さ)', min:0,    max:100,   step:1,   fmt:v=>(Math.pow(10, v/100*1.8)).toFixed(1)+'倍'},
+  {k:'tone',  name:'トーン(高域の上限)',   min:500,  max:12000, step:100, fmt:v=>fmtF(v)},
+  {k:'level', name:'歪み音の音量',         min:0,    max:100,   step:1,   fmt:v=>v+'%'},
+  {k:'bias',  name:'偏り(偶数倍音を足す)',   min:0,    max:100,   step:1,   fmt:v=>v+'%'}
+];
+const odFx = fxBox('オーバードライブ(ミックスの最後)', ODDEF, OD, k=>applyOD(k));
+
+/* ---------- プリセット（このブラウザに保存） ---------- */
+const PKEY = 'trumpet-presets-v1', NPRE = 100;
+const readPresets = () => { try{ return JSON.parse(localStorage.getItem(PKEY)) || {}; }catch(e){ return {}; } };
+const writePresets = o => { try{ localStorage.setItem(PKEY, JSON.stringify(o)); return true; }catch(e){ return false; } };
+/* 工場出荷プリセット3: スペクトル画像(330Hz+390Hz基音、全倍音、広帯域ノイズ、音程の揺れ)から推定した警笛 */
+const NKEY = 'trumpet-preset-names-v1';           // プリセット名
+function readNames(){ try{ return JSON.parse(localStorage.getItem(NKEY)) || {}; }catch(e){ return {}; } }
+function writeNames(o){ try{ localStorage.setItem(NKEY, JSON.stringify(o)); }catch(e){} }
+function factoryState3(){
+  const Pn = {}, sh = {};
+  PARAMS.forEach(q=>{ sh[q.k] = q.shared; });
+  const base = {wsaw:70, wsq:30, wtri:0, wsin:0, bright:12, vibd:6, vibn:6, nz:20, nzf:5000, att:0.02, acurve:3, hold:0, rel:0.12, beat:0};
+  SLOTS.forEach(s=>{ Pn[s] = {}; PARAMS.forEach(q=>{ Pn[s][q.k] = q.def; }); Object.assign(Pn[s], base); });
+  Pn[390].vibr = 4.3; Pn[320].vibr = 5.1; sh.vibr = false;          // 2音の揺れの速さを少しずらす
+  return {P:Pn, shared:sh, hz:{390:330, 320:390, 480:480}, enabled:{390:true, 320:true, 480:false},
+    rev:{mix:0, time:2, damp:50}, echo:{mix:0, time:300, fb:40}, hpf:100, lpf:12000};
+}
+/* ---------- 初期プリセット(1〜25)。初めて開いたブラウザで、空の枠に自動で入る ---------- */
+// 「全プリセットを書き出し」の内容をそのまま埋め込み。変更したいときは書き出しを貼って差し替える。
+const BUILTIN = [{"name":"Kanto1","s":{"P":{"320":{"vol":69,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":13,"vibd":0,"vibr":5,"vibn":0,"nz":41,"nzf":5000,"beat":0,"depth":0,"pow":0.6,"att":0.04,"acurve":5.7,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95},"390":{"vol":69,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":13,"vibd":0,"vibr":5,"vibn":0,"nz":41,"nzf":5000,"beat":0,"depth":0,"pow":0.6,"att":0.04,"acurve":5.7,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95},"480":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":13,"vibd":0,"vibr":5,"vibn":0,"nz":41,"nzf":5000,"beat":0,"depth":0,"pow":0.6,"att":0.04,"acurve":5.7,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95},"600":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":13,"vibd":3,"vibr":5,"vibn":0,"nz":0,"nzf":5000,"beat":0,"depth":0,"pow":1,"att":0.04,"acurve":5.7,"hold":0,"shortT":0,"shortR":30,"rel":0.95}},"shared":{"vol":false,"wsaw":true,"wsq":true,"wtri":true,"wsin":true,"bright":true,"vibd":true,"vibr":true,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":true,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":403,"390":331.5,"480":663,"600":806},"enabled":{"320":true,"390":true,"480":true,"600":true},"rev":{"mix":0,"time":2,"damp":50},"echo":{"mix":55,"time":60,"fb":40},"hpf":511.71717738112903,"lpf":6070.438413132839,"tune":{"pct":100},"level":{"pct":60},"od":{"mix":32,"drive":50,"tone":3300,"level":35,"bias":29},"atk":{"on":0,"start":0.5,"mult":1}}},{"name":"Kanto2","s":{"P":{"320":{"vol":82,"wsaw":55,"wsq":0,"wtri":0,"wsin":0,"bright":16,"vibd":0,"vibr":5.2,"vibn":1,"nz":26,"nzf":3400,"beat":0,"depth":0,"pow":1.9,"att":0.02,"acurve":3.8,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.45},"390":{"vol":70,"wsaw":55,"wsq":0,"wtri":0,"wsin":0,"bright":16,"vibd":0,"vibr":5.2,"vibn":1,"nz":26,"nzf":3400,"beat":0,"depth":0,"pow":1.9,"att":0.02,"acurve":3.8,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.45},"480":{"vol":93,"wsaw":55,"wsq":0,"wtri":72,"wsin":0,"bright":16,"vibd":3,"vibr":5.2,"vibn":1,"nz":26,"nzf":3400,"beat":0,"depth":0,"pow":1.9,"att":0.05,"acurve":3.8,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.45}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":false,"vibr":true,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":400,"390":240,"480":480},"enabled":{"320":true,"390":true,"480":true},"rev":{"mix":3,"time":2,"damp":50},"echo":{"mix":52,"time":60,"fb":40},"hpf":507.0257260995814,"lpf":2769.173701549274,"tune":{"pct":96.4}}},{"name":"Kanto3","s":{"P":{"320":{"vol":82,"wsaw":55,"wsq":0,"wtri":0,"wsin":0,"bright":21,"vibd":0,"vibr":0.1,"vibn":1,"nz":26,"nzf":3400,"beat":0,"depth":0,"pow":1.9,"att":0.02,"acurve":3.8,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.45},"390":{"vol":70,"wsaw":55,"wsq":0,"wtri":0,"wsin":0,"bright":21,"vibd":0,"vibr":0.1,"vibn":1,"nz":26,"nzf":3400,"beat":0,"depth":0,"pow":1.9,"att":0.02,"acurve":3.8,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.45},"480":{"vol":93,"wsaw":55,"wsq":0,"wtri":72,"wsin":0,"bright":21,"vibd":3,"vibr":0.1,"vibn":1,"nz":26,"nzf":3400,"beat":0,"depth":0,"pow":1.9,"att":0.05,"acurve":3.8,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.45},"600":{"vol":0,"wsaw":63,"wsq":0,"wtri":0,"wsin":0,"bright":21,"vibd":3,"vibr":0.1,"vibn":0,"nz":0,"nzf":2100,"beat":0,"depth":0,"pow":1,"att":0.08,"acurve":1,"hold":0.15,"shortT":0,"shortR":30,"rel":0.55}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":false,"vibr":true,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":400,"390":240,"480":480,"600":806},"enabled":{"320":true,"390":true,"480":true,"600":false},"rev":{"mix":3,"time":2,"damp":50},"echo":{"mix":52,"time":60,"fb":40},"hpf":507.0257260995814,"lpf":3498.086449762799,"tune":{"pct":105.3},"level":{"pct":70}}},{"name":"Kanto4","s":{"P":{"320":{"vol":65,"wsaw":92,"wsq":0,"wtri":0,"wsin":0,"bright":17.5,"vibd":2,"vibr":2.5,"vibn":0,"nz":17,"nzf":3600,"beat":8,"depth":21.5,"pow":0.5,"att":0.14,"acurve":5.5,"hold":0.1,"shortT":0,"shortR":20,"rel":1.05},"390":{"vol":72,"wsaw":92,"wsq":0,"wtri":0,"wsin":0,"bright":17.5,"vibd":2,"vibr":2.5,"vibn":0,"nz":17,"nzf":3600,"beat":8,"depth":21.5,"pow":0.5,"att":0.15,"acurve":5.5,"hold":0.1,"shortT":0,"shortR":20,"rel":1.05},"480":{"vol":80,"wsaw":92,"wsq":0,"wtri":61,"wsin":0,"bright":17.5,"vibd":2,"vibr":2.5,"vibn":0,"nz":17,"nzf":3600,"beat":8,"depth":21.5,"pow":0.5,"att":0.13,"acurve":5.5,"hold":0.1,"shortT":0,"shortR":20,"rel":1.1},"600":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":17.5,"vibd":3,"vibr":5,"vibn":0,"nz":0,"nzf":5000,"beat":0,"depth":0,"pow":1,"att":0.04,"acurve":5.7,"hold":0,"shortT":0,"shortR":30,"rel":0.95}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":true,"vibr":true,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":false},"hz":{"320":450,"390":406,"480":277.18,"600":806},"enabled":{"320":true,"390":true,"480":false,"600":false},"rev":{"mix":0,"time":4,"damp":50},"echo":{"mix":1,"time":180,"fb":38},"hpf":473.1839394971518,"lpf":6967.346945835332,"tune":{"pct":101.6}}},{"name":"Kanto5","s":{"P":{"320":{"vol":82,"wsaw":55,"wsq":0,"wtri":0,"wsin":0,"bright":18,"vibd":0,"vibr":5.2,"vibn":1,"nz":26,"nzf":3400,"beat":0,"depth":0,"pow":1.9,"att":0.02,"acurve":3.8,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.45},"390":{"vol":70,"wsaw":55,"wsq":0,"wtri":0,"wsin":0,"bright":18,"vibd":0,"vibr":5.2,"vibn":1,"nz":26,"nzf":3400,"beat":0,"depth":0,"pow":1.9,"att":0.02,"acurve":3.8,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.45},"480":{"vol":73,"wsaw":55,"wsq":0,"wtri":72,"wsin":0,"bright":18,"vibd":0,"vibr":5.2,"vibn":1,"nz":26,"nzf":3400,"beat":0,"depth":0,"pow":1.9,"att":0.05,"acurve":3.8,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.45},"600":{"vol":0,"wsaw":63,"wsq":0,"wtri":0,"wsin":0,"bright":18,"vibd":3,"vibr":0.1,"vibn":0,"nz":0,"nzf":2100,"beat":0,"depth":0,"pow":1,"att":0.08,"acurve":1,"hold":0.15,"shortT":0,"shortR":30,"rel":0.55}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":false,"vibr":true,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":490,"390":390,"480":585,"600":806},"enabled":{"320":true,"390":true,"480":true,"600":false},"rev":{"mix":3,"time":2,"damp":50},"echo":{"mix":52,"time":60,"fb":40},"hpf":449.81092116715627,"lpf":3216.6343715059793,"tune":{"pct":100},"level":{"pct":70}}},{"name":"Kanto6","s":{"P":{"320":{"vol":69,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":23.5,"vibd":0,"vibr":5,"vibn":0,"nz":47,"nzf":8300,"beat":17.3,"depth":65,"pow":0.4,"att":0.01,"acurve":5.7,"hold":0.2,"shortT":0.1,"shortR":11,"rel":0.55},"390":{"vol":69,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":23.5,"vibd":0,"vibr":5,"vibn":0,"nz":47,"nzf":8300,"beat":17.3,"depth":65,"pow":0.4,"att":0.01,"acurve":5.7,"hold":0.2,"shortT":0.1,"shortR":11,"rel":0.55},"480":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":23.5,"vibd":0,"vibr":5,"vibn":0,"nz":47,"nzf":8300,"beat":17.3,"depth":65,"pow":0.4,"att":0.01,"acurve":5.7,"hold":0.2,"shortT":0.1,"shortR":11,"rel":0.55},"600":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":23.5,"vibd":0,"vibr":5,"vibn":0,"nz":47,"nzf":8300,"beat":17.3,"depth":65,"pow":0.4,"att":0.01,"acurve":5.7,"hold":0,"shortT":0,"shortR":11,"rel":0.55}},"shared":{"vol":false,"wsaw":true,"wsq":true,"wtri":true,"wsin":true,"bright":true,"vibd":true,"vibr":true,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":true,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":403,"390":331.5,"480":663,"600":806},"enabled":{"320":true,"390":true,"480":true,"600":true},"rev":{"mix":14,"time":2,"damp":50},"echo":{"mix":55,"time":60,"fb":40},"hpf":558.5087682474675,"lpf":7531.7208811560895,"tune":{"pct":95},"level":{"pct":60}}},{"name":"Kanto7","s":{"P":{"320":{"vol":69,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":13,"vibd":0,"vibr":5,"vibn":0,"nz":41,"nzf":5000,"beat":0,"depth":0,"pow":0.6,"att":0.04,"acurve":5.7,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95},"390":{"vol":69,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":13,"vibd":0,"vibr":5,"vibn":0,"nz":41,"nzf":5000,"beat":0,"depth":0,"pow":0.6,"att":0.04,"acurve":5.7,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95},"480":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":13,"vibd":0,"vibr":5,"vibn":0,"nz":41,"nzf":5000,"beat":0,"depth":0,"pow":0.6,"att":0.04,"acurve":5.7,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95},"600":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":13,"vibd":3,"vibr":5,"vibn":0,"nz":0,"nzf":5000,"beat":0,"depth":0,"pow":1,"att":0.04,"acurve":5.7,"hold":0,"shortT":0,"shortR":30,"rel":0.95}},"shared":{"vol":false,"wsaw":true,"wsq":true,"wtri":true,"wsin":true,"bright":true,"vibd":true,"vibr":true,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":true,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":403,"390":331.5,"480":663,"600":806},"enabled":{"320":true,"390":true,"480":true,"600":true},"rev":{"mix":0,"time":2,"damp":50},"echo":{"mix":55,"time":60,"fb":40},"hpf":511.71717738112903,"lpf":6070.438413132839,"tune":{"pct":97},"level":{"pct":60},"od":{"mix":32,"drive":50,"tone":3300,"level":35,"bias":29},"atk":{"on":0,"start":0.5,"mult":1}}},{"name":"Kanto8","s":{"P":{"320":{"vol":69,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":13,"vibd":0,"vibr":5,"vibn":0,"nz":41,"nzf":5000,"beat":16,"depth":46,"pow":0.8,"att":0.04,"acurve":5.7,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95},"390":{"vol":69,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":13,"vibd":0,"vibr":5,"vibn":0,"nz":41,"nzf":5000,"beat":16,"depth":46,"pow":0.8,"att":0.04,"acurve":5.7,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95},"480":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":13,"vibd":0,"vibr":5,"vibn":0,"nz":41,"nzf":5000,"beat":16,"depth":46,"pow":0.8,"att":0.04,"acurve":5.7,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95},"600":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":13,"vibd":3,"vibr":5,"vibn":0,"nz":0,"nzf":5000,"beat":16,"depth":46,"pow":0.8,"att":0.04,"acurve":5.7,"hold":0,"shortT":0,"shortR":30,"rel":0.95}},"shared":{"vol":false,"wsaw":true,"wsq":true,"wtri":true,"wsin":true,"bright":true,"vibd":true,"vibr":true,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":true,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":403,"390":331.5,"480":663,"600":806},"enabled":{"320":true,"390":true,"480":true,"600":true},"rev":{"mix":0,"time":2,"damp":50},"echo":{"mix":55,"time":60,"fb":40},"hpf":511.71717738112903,"lpf":6070.438413132839,"tune":{"pct":100},"level":{"pct":60},"od":{"mix":32,"drive":50,"tone":3300,"level":35,"bias":29},"atk":{"on":0,"start":0.5,"mult":1}}},{"name":"Kansai1","s":{"P":{"320":{"vol":80,"wsaw":69,"wsq":0,"wtri":0,"wsin":0,"bright":5,"vibd":0,"vibr":0.1,"vibn":0,"nz":0,"nzf":5000,"beat":0,"depth":42,"pow":0.6,"att":0.03,"acurve":4,"hold":0.4,"shortT":0.1,"shortR":30,"rel":1},"390":{"vol":60,"wsaw":69,"wsq":0,"wtri":0,"wsin":0,"bright":5,"vibd":0,"vibr":0.1,"vibn":0,"nz":0,"nzf":5000,"beat":0,"depth":42,"pow":0.6,"att":0.07,"acurve":4,"hold":0.4,"shortT":0.1,"shortR":30,"rel":1.15},"480":{"vol":80,"wsaw":69,"wsq":0,"wtri":61,"wsin":0,"bright":5,"vibd":3,"vibr":0.1,"vibn":0,"nz":0,"nzf":5000,"beat":0,"depth":42,"pow":0.6,"att":0.05,"acurve":4,"hold":0.4,"shortT":0.1,"shortR":30,"rel":0.95},"600":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":23.5,"vibd":0,"vibr":5,"vibn":0,"nz":47,"nzf":8300,"beat":17.3,"depth":65,"pow":0.4,"att":0.01,"acurve":5.7,"hold":0,"shortT":0,"shortR":11,"rel":0.55}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":false,"vibr":false,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":false},"hz":{"320":329.63,"390":392,"480":480,"600":806},"enabled":{"320":true,"390":true,"480":false,"600":true},"rev":{"mix":13,"time":2,"damp":50},"echo":{"mix":31,"time":20,"fb":60},"hpf":381.09214359264945,"lpf":6162.04984999781,"tune":{"pct":99},"level":{"pct":60},"od":{"mix":18,"drive":50,"tone":5000,"level":35,"bias":0},"atk":{"on":1,"start":0.45,"mult":0.5}}},{"name":"Kansai2","s":{"P":{"320":{"vol":80,"wsaw":69,"wsq":0,"wtri":0,"wsin":0,"bright":5,"vibd":3,"vibr":5,"vibn":0,"nz":0,"nzf":5000,"beat":23,"depth":42,"pow":0.6,"att":0.02,"acurve":4,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95},"390":{"vol":60,"wsaw":69,"wsq":0,"wtri":0,"wsin":0,"bright":5,"vibd":3,"vibr":5,"vibn":0,"nz":0,"nzf":5000,"beat":23,"depth":42,"pow":0.6,"att":0.04,"acurve":4,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95},"480":{"vol":80,"wsaw":69,"wsq":0,"wtri":61,"wsin":0,"bright":5,"vibd":3,"vibr":5,"vibn":0,"nz":0,"nzf":5000,"beat":23,"depth":42,"pow":0.6,"att":0.05,"acurve":4,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":true,"vibr":true,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":false},"hz":{"320":317,"390":384,"480":480},"enabled":{"320":true,"390":true,"480":false},"rev":{"mix":13,"time":2,"damp":50},"echo":{"mix":52,"time":60,"fb":40},"hpf":381.09214359264945,"lpf":6162.04984999781,"tune":{"pct":98.9}}},{"name":"Kansai3","s":{"P":{"320":{"vol":74,"wsaw":84,"wsq":0,"wtri":0,"wsin":0,"bright":5,"vibd":0,"vibr":0.1,"vibn":2,"nz":0,"nzf":5000,"beat":38.2,"depth":21,"pow":0.9,"att":0.13,"acurve":1,"hold":0.2,"shortT":0.1,"shortR":30,"rel":1},"390":{"vol":75,"wsaw":84,"wsq":0,"wtri":0,"wsin":0,"bright":5,"vibd":0,"vibr":0.1,"vibn":2,"nz":0,"nzf":5000,"beat":38.2,"depth":21,"pow":0.9,"att":0.13,"acurve":1,"hold":0.2,"shortT":0.1,"shortR":30,"rel":1},"480":{"vol":80,"wsaw":84,"wsq":0,"wtri":61,"wsin":0,"bright":5,"vibd":3,"vibr":0.1,"vibn":2,"nz":0,"nzf":5000,"beat":38.2,"depth":21,"pow":0.9,"att":0.13,"acurve":1,"hold":0.2,"shortT":0.1,"shortR":30,"rel":1},"600":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":7,"vibd":3,"vibr":5,"vibn":0,"nz":0,"nzf":5000,"beat":0,"depth":0,"pow":1,"att":0.04,"acurve":5.7,"hold":0,"shortT":0,"shortR":30,"rel":0.95}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":false,"vibr":false,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":220,"390":164.81,"480":277.18,"600":806},"enabled":{"320":true,"390":true,"480":true,"600":false},"rev":{"mix":52,"time":2,"damp":50},"echo":{"mix":11,"time":60,"fb":40},"hpf":347.56016574987507,"lpf":4075.52036835839,"tune":{"pct":101.3},"level":{"pct":70},"od":{"mix":0,"drive":50,"tone":5000,"level":35,"bias":0},"atk":{"on":1,"start":1.11,"mult":0.5}}},{"name":"Kansai4","s":{"P":{"320":{"vol":42,"wsaw":84,"wsq":0,"wtri":0,"wsin":0,"bright":4,"vibd":0,"vibr":0.1,"vibn":5.5,"nz":15,"nzf":5000,"beat":6.5,"depth":80,"pow":0.6,"att":0.13,"acurve":4.8,"hold":0,"shortT":0.02,"shortR":15,"rel":1.35},"390":{"vol":41,"wsaw":84,"wsq":0,"wtri":0,"wsin":0,"bright":4,"vibd":0,"vibr":0.1,"vibn":5.5,"nz":15,"nzf":5000,"beat":6.5,"depth":80,"pow":0.6,"att":0.13,"acurve":4.8,"hold":0,"shortT":0.02,"shortR":15,"rel":1.35},"480":{"vol":80,"wsaw":84,"wsq":0,"wtri":61,"wsin":0,"bright":4,"vibd":0,"vibr":0.1,"vibn":5.5,"nz":15,"nzf":5000,"beat":6.5,"depth":80,"pow":0.6,"att":0.13,"acurve":4.8,"hold":0,"shortT":0.02,"shortR":15,"rel":1.35},"600":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":4,"vibd":3,"vibr":5,"vibn":5.5,"nz":0,"nzf":5000,"beat":0,"depth":0,"pow":1,"att":0.04,"acurve":5.7,"hold":0,"shortT":0.02,"shortR":30,"rel":0.95}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":true,"vibr":false,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":493.9,"390":392,"480":277.18,"600":806},"enabled":{"320":true,"390":true,"480":false,"600":false},"rev":{"mix":26,"time":2,"damp":50},"echo":{"mix":0,"time":60,"fb":40},"hpf":431.5488818305334,"lpf":7737.550331259991,"tune":{"pct":100},"level":{"pct":70},"od":{"mix":4,"drive":61,"tone":5000,"level":35,"bias":67},"atk":{"on":0,"start":0.5,"mult":1}}},{"name":"Kansai5","s":{"P":{"320":{"vol":42,"wsaw":84,"wsq":0,"wtri":0,"wsin":0,"bright":9,"vibd":0,"vibr":0.1,"vibn":0,"nz":0,"nzf":1000,"beat":0,"depth":0,"pow":0.6,"att":0.13,"acurve":3.5,"hold":0,"shortT":0.2,"shortR":15,"rel":1.35},"390":{"vol":41,"wsaw":84,"wsq":0,"wtri":0,"wsin":0,"bright":9,"vibd":0,"vibr":0.1,"vibn":0,"nz":0,"nzf":1000,"beat":0,"depth":0,"pow":0.6,"att":0.13,"acurve":3.5,"hold":0,"shortT":0.2,"shortR":15,"rel":1.35},"480":{"vol":80,"wsaw":84,"wsq":0,"wtri":61,"wsin":0,"bright":9,"vibd":0,"vibr":0.1,"vibn":0,"nz":0,"nzf":1000,"beat":0,"depth":0,"pow":0.6,"att":0.13,"acurve":3.5,"hold":0,"shortT":0.2,"shortR":15,"rel":1.35}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":true,"vibr":false,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":493.9,"390":392,"480":277.18},"enabled":{"320":true,"390":true,"480":false},"rev":{"mix":26,"time":2,"damp":50},"echo":{"mix":0,"time":60,"fb":40},"hpf":400.8944054730323,"lpf":4762.517974036626,"tune":{"pct":100}}},{"name":"Kansai6","s":{"P":{"320":{"vol":80,"wsaw":69,"wsq":0,"wtri":0,"wsin":0,"bright":5,"vibd":0,"vibr":0.1,"vibn":0,"nz":0,"nzf":5000,"beat":0,"depth":42,"pow":0.6,"att":0.03,"acurve":4,"hold":0.1,"shortT":0.1,"shortR":30,"rel":0.1},"390":{"vol":60,"wsaw":69,"wsq":0,"wtri":0,"wsin":0,"bright":5,"vibd":0,"vibr":0.1,"vibn":0,"nz":0,"nzf":5000,"beat":0,"depth":42,"pow":0.6,"att":0.07,"acurve":4,"hold":0.1,"shortT":0.1,"shortR":30,"rel":0.1},"480":{"vol":80,"wsaw":69,"wsq":0,"wtri":61,"wsin":0,"bright":5,"vibd":3,"vibr":0.1,"vibn":0,"nz":0,"nzf":5000,"beat":0,"depth":42,"pow":0.6,"att":0.05,"acurve":4,"hold":0.1,"shortT":0.1,"shortR":30,"rel":0.1},"600":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":23.5,"vibd":0,"vibr":5,"vibn":0,"nz":47,"nzf":8300,"beat":17.3,"depth":65,"pow":0.4,"att":0.01,"acurve":5.7,"hold":0.1,"shortT":0,"shortR":11,"rel":0.1}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":false,"vibr":false,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":392,"390":392,"480":480,"600":806},"enabled":{"320":true,"390":true,"480":false,"600":true},"rev":{"mix":13,"time":2,"damp":50},"echo":{"mix":31,"time":20,"fb":60},"hpf":381.09214359264945,"lpf":6162.04984999781,"tune":{"pct":99},"level":{"pct":60},"od":{"mix":18,"drive":50,"tone":5000,"level":35,"bias":0},"atk":{"on":1,"start":0.45,"mult":0.5}}},{"name":"Kansai7","s":{"P":{"320":{"vol":45,"wsaw":69,"wsq":0,"wtri":0,"wsin":0,"bright":4,"vibd":0,"vibr":0.1,"vibn":0,"nz":0,"nzf":5000,"beat":15,"depth":80,"pow":0.6,"att":0.18,"acurve":10,"hold":0.4,"shortT":0.1,"shortR":30,"rel":0.9},"390":{"vol":81,"wsaw":69,"wsq":0,"wtri":0,"wsin":0,"bright":4,"vibd":0,"vibr":0.1,"vibn":0,"nz":0,"nzf":5000,"beat":15,"depth":36,"pow":0.6,"att":0.08,"acurve":10,"hold":0.4,"shortT":0.1,"shortR":30,"rel":0.95},"480":{"vol":80,"wsaw":69,"wsq":0,"wtri":61,"wsin":0,"bright":4,"vibd":3,"vibr":0.1,"vibn":0,"nz":0,"nzf":5000,"beat":15,"depth":42,"pow":0.6,"att":0.05,"acurve":10,"hold":0.4,"shortT":0.1,"shortR":30,"rel":0.95}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":false,"vibr":false,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":false,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":false},"hz":{"320":329.63,"390":392,"480":480},"enabled":{"320":true,"390":true,"480":false},"rev":{"mix":66,"time":2,"damp":50},"echo":{"mix":9,"time":20,"fb":60},"hpf":379.3411842422293,"lpf":6199.080375977705,"tune":{"pct":99}}},{"name":"Kansai8","s":{"P":{"320":{"vol":62,"wsaw":63,"wsq":0,"wtri":0,"wsin":0,"bright":7,"vibd":0,"vibr":20,"vibn":0,"nz":0,"nzf":2100,"beat":0,"depth":21,"pow":0.9,"att":0.08,"acurve":1,"hold":0.25,"shortT":0.1,"shortR":30,"rel":0.4},"390":{"vol":65,"wsaw":63,"wsq":0,"wtri":0,"wsin":0,"bright":7,"vibd":0,"vibr":20,"vibn":0,"nz":0,"nzf":2100,"beat":0,"depth":21,"pow":0.9,"att":0.08,"acurve":1,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.4},"480":{"vol":85,"wsaw":63,"wsq":0,"wtri":60,"wsin":0,"bright":7,"vibd":0,"vibr":20,"vibn":0,"nz":0,"nzf":2100,"beat":0,"depth":21,"pow":0.9,"att":0.08,"acurve":1,"hold":0.3,"shortT":0.1,"shortR":30,"rel":0.4},"600":{"vol":0,"wsaw":63,"wsq":0,"wtri":0,"wsin":0,"bright":7,"vibd":3,"vibr":0.1,"vibn":0,"nz":0,"nzf":2100,"beat":0,"depth":0,"pow":1,"att":0.08,"acurve":1,"hold":0.15,"shortT":0,"shortR":30,"rel":0.4}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":false,"vibr":false,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":true,"acurve":true,"hold":false,"shortT":true,"shortR":true,"rel":true},"hz":{"320":220,"390":164.81,"480":277.18,"600":806},"enabled":{"320":true,"390":true,"480":true,"600":false},"rev":{"mix":30,"time":2,"damp":50},"echo":{"mix":0,"time":60,"fb":40},"hpf":257.64991033862685,"lpf":3637.005251456883,"tune":{"pct":94.8},"level":{"pct":84},"od":{"mix":0,"drive":50,"tone":5000,"level":35,"bias":0},"atk":{"on":0,"start":0.5,"mult":1}}},{"name":"Kansai9","s":{"P":{"320":{"vol":18,"wsaw":100,"wsq":0,"wtri":0,"wsin":0,"bright":22.5,"vibd":0,"vibr":0.1,"vibn":0,"nz":80,"nzf":3100,"beat":0,"depth":0,"pow":0.2,"att":0,"acurve":8,"hold":0,"shortT":0,"shortR":0,"rel":0},"390":{"vol":17,"wsaw":100,"wsq":0,"wtri":0,"wsin":0,"bright":22.5,"vibd":0,"vibr":0.1,"vibn":0,"nz":80,"nzf":3100,"beat":0,"depth":0,"pow":0.2,"att":0,"acurve":8,"hold":0,"shortT":0,"shortR":0,"rel":0.1},"480":{"vol":8,"wsaw":100,"wsq":0,"wtri":0,"wsin":0,"bright":22.5,"vibd":0,"vibr":0.1,"vibn":0,"nz":80,"nzf":3100,"beat":0,"depth":0,"pow":0.2,"att":0,"acurve":8,"hold":0,"shortT":0,"shortR":0,"rel":0},"600":{"vol":8,"wsaw":100,"wsq":0,"wtri":0,"wsin":0,"bright":22.5,"vibd":0,"vibr":0.1,"vibn":0,"nz":80,"nzf":3100,"beat":0,"depth":0,"pow":0.2,"att":0,"acurve":8,"hold":0,"shortT":0,"shortR":0,"rel":0.1}},"shared":{"vol":false,"wsaw":true,"wsq":true,"wtri":true,"wsin":true,"bright":true,"vibd":true,"vibr":true,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":false},"hz":{"320":413,"390":335,"480":1005,"600":1239},"enabled":{"320":true,"390":true,"480":true,"600":true},"rev":{"mix":13,"time":2,"damp":50},"echo":{"mix":31,"time":20,"fb":60},"hpf":877.0613955499712,"lpf":12799.014359472267,"tune":{"pct":100},"level":{"pct":59}}},{"name":"Kansai10","s":{"P":{"320":{"vol":83,"wsaw":0,"wsq":0,"wtri":0,"wsin":55,"bright":4,"vibd":1,"vibr":11.5,"vibn":0,"nz":0,"nzf":3400,"beat":10.3,"depth":25,"pow":2.5,"att":0,"acurve":1,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.5},"390":{"vol":83,"wsaw":0,"wsq":0,"wtri":0,"wsin":62,"bright":4,"vibd":1,"vibr":11.5,"vibn":0,"nz":0,"nzf":3400,"beat":10.3,"depth":25,"pow":2.5,"att":0,"acurve":1,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.5},"480":{"vol":83,"wsaw":0,"wsq":0,"wtri":0,"wsin":1,"bright":4,"vibd":1,"vibr":11.5,"vibn":0,"nz":0,"nzf":3400,"beat":10.3,"depth":25,"pow":2.5,"att":0,"acurve":1,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.5},"600":{"vol":83,"wsaw":0,"wsq":0,"wtri":0,"wsin":1,"bright":4,"vibd":1,"vibr":11.5,"vibn":0,"nz":0,"nzf":2100,"beat":10.3,"depth":25,"pow":2.5,"att":0,"acurve":1,"hold":0.15,"shortT":0,"shortR":30,"rel":0.5}},"shared":{"vol":true,"wsaw":true,"wsq":true,"wtri":true,"wsin":false,"bright":true,"vibd":true,"vibr":true,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":true,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":610,"390":450,"480":770,"600":910},"enabled":{"320":true,"390":true,"480":true,"600":true},"rev":{"mix":0,"time":2,"damp":50},"echo":{"mix":52,"time":60,"fb":40},"hpf":696.6746300720235,"lpf":4275.624410564773,"tune":{"pct":100},"level":{"pct":60}}},{"name":"Kansai11","s":{"P":{"320":{"vol":41,"wsaw":59,"wsq":0,"wtri":0,"wsin":0,"bright":16,"vibd":0,"vibr":0.1,"vibn":0,"nz":54,"nzf":8000,"beat":2.4,"depth":48,"pow":1,"att":0.26,"acurve":2.3,"hold":0.1,"shortT":0.08,"shortR":26,"rel":1},"390":{"vol":41,"wsaw":59,"wsq":0,"wtri":0,"wsin":0,"bright":16,"vibd":0,"vibr":0.1,"vibn":0,"nz":54,"nzf":8000,"beat":2.4,"depth":48,"pow":1,"att":0.26,"acurve":2.3,"hold":0.1,"shortT":0.08,"shortR":26,"rel":1},"480":{"vol":41,"wsaw":59,"wsq":0,"wtri":61,"wsin":0,"bright":16,"vibd":0,"vibr":0.1,"vibn":0,"nz":54,"nzf":8000,"beat":2.4,"depth":48,"pow":1,"att":0.26,"acurve":2.3,"hold":0.1,"shortT":0.08,"shortR":26,"rel":1},"600":{"vol":41,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":16,"vibd":3,"vibr":5,"vibn":0,"nz":54,"nzf":5000,"beat":2.4,"depth":48,"pow":1,"att":0.26,"acurve":2.3,"hold":0.1,"shortT":0.08,"shortR":26,"rel":1}},"shared":{"vol":true,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":true,"vibr":false,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":true,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":300,"390":300,"480":277.18,"600":806},"enabled":{"320":true,"390":true,"480":false,"600":false},"rev":{"mix":5,"time":2,"damp":50},"echo":{"mix":55,"time":60,"fb":40},"hpf":400.8944054730323,"lpf":4762.517974036626,"tune":{"pct":105.3},"level":{"pct":70},"od":{"mix":0,"drive":50,"tone":5000,"level":35,"bias":0},"atk":{"on":1,"start":0.3,"mult":4.7}}},{"name":"Kansai12","s":{"P":{"320":{"vol":41,"wsaw":59,"wsq":0,"wtri":0,"wsin":0,"bright":16,"vibd":0,"vibr":0.1,"vibn":0,"nz":37,"nzf":8000,"beat":2.4,"depth":48,"pow":1,"att":0.07,"acurve":7.7,"hold":0.05,"shortT":0.03,"shortR":26,"rel":0.55},"390":{"vol":41,"wsaw":59,"wsq":0,"wtri":0,"wsin":0,"bright":16,"vibd":0,"vibr":0.1,"vibn":0,"nz":37,"nzf":8000,"beat":2.4,"depth":48,"pow":1,"att":0.06,"acurve":7.7,"hold":0.05,"shortT":0.03,"shortR":26,"rel":0.55},"480":{"vol":41,"wsaw":59,"wsq":0,"wtri":61,"wsin":0,"bright":16,"vibd":0,"vibr":0.1,"vibn":0,"nz":37,"nzf":8000,"beat":2.4,"depth":48,"pow":1,"att":0.26,"acurve":7.7,"hold":0.05,"shortT":0.03,"shortR":26,"rel":0.55},"600":{"vol":41,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":16,"vibd":3,"vibr":5,"vibn":0,"nz":37,"nzf":5000,"beat":2.4,"depth":48,"pow":1,"att":0.26,"acurve":7.7,"hold":0.05,"shortT":0.03,"shortR":26,"rel":0.95}},"shared":{"vol":true,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":true,"vibr":false,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":352,"390":300,"480":277.18,"600":806},"enabled":{"320":true,"390":true,"480":false,"600":false},"rev":{"mix":5,"time":2,"damp":50},"echo":{"mix":55,"time":60,"fb":40},"hpf":400.8944054730323,"lpf":4762.517974036626,"tune":{"pct":105.3},"level":{"pct":89},"od":{"mix":0,"drive":50,"tone":5000,"level":35,"bias":0},"atk":{"on":1,"start":0.2,"mult":2.9}}},{"name":"Kyusyu","s":{"P":{"320":{"vol":48,"wsaw":76,"wsq":0,"wtri":0,"wsin":0,"bright":5,"vibd":0,"vibr":0.1,"vibn":0,"nz":0,"nzf":5000,"beat":34.9,"depth":21,"pow":0.9,"att":0.02,"acurve":1,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95},"390":{"vol":59,"wsaw":76,"wsq":0,"wtri":0,"wsin":0,"bright":5,"vibd":0,"vibr":0.1,"vibn":0,"nz":0,"nzf":5000,"beat":34.9,"depth":21,"pow":0.9,"att":0.02,"acurve":1,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95},"480":{"vol":80,"wsaw":76,"wsq":0,"wtri":61,"wsin":0,"bright":5,"vibd":3,"vibr":0.1,"vibn":0,"nz":0,"nzf":5000,"beat":34.9,"depth":21,"pow":0.9,"att":0.05,"acurve":1,"hold":0.2,"shortT":0.1,"shortR":30,"rel":0.95}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":false,"vibr":false,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":false},"hz":{"320":480,"390":400,"480":480},"enabled":{"320":true,"390":true,"480":false},"rev":{"mix":13,"time":2,"damp":50},"echo":{"mix":52,"time":60,"fb":40},"hpf":458.17353055355466,"lpf":4075.52036835839,"tune":{"pct":99}}},{"name":"Typhon","s":{"P":{"320":{"vol":42,"wsaw":59,"wsq":0,"wtri":0,"wsin":0,"bright":13,"vibd":0,"vibr":0.1,"vibn":0,"nz":81,"nzf":8000,"beat":0,"depth":0,"pow":0.6,"att":0.13,"acurve":10,"hold":0,"shortT":0.07,"shortR":20,"rel":0.55},"390":{"vol":41,"wsaw":59,"wsq":0,"wtri":0,"wsin":0,"bright":13,"vibd":0,"vibr":0.1,"vibn":0,"nz":81,"nzf":8000,"beat":0,"depth":0,"pow":0.6,"att":0.42,"acurve":10,"hold":0,"shortT":0.07,"shortR":20,"rel":0.55},"480":{"vol":80,"wsaw":59,"wsq":0,"wtri":61,"wsin":0,"bright":13,"vibd":0,"vibr":0.1,"vibn":0,"nz":81,"nzf":8000,"beat":0,"depth":0,"pow":0.6,"att":0.13,"acurve":10,"hold":0,"shortT":0.07,"shortR":20,"rel":0.55},"600":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":7,"vibd":3,"vibr":5,"vibn":0,"nz":0,"nzf":5000,"beat":0,"depth":0,"pow":1,"att":0.04,"acurve":5.7,"hold":0,"shortT":0,"shortR":30,"rel":0.95}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":true,"vibr":false,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":300,"390":300,"480":277.18,"600":806},"enabled":{"320":true,"390":true,"480":false,"600":false},"rev":{"mix":5,"time":2,"damp":50},"echo":{"mix":0,"time":60,"fb":40},"hpf":400.8944054730323,"lpf":4762.517974036626,"tune":{"pct":101.5},"level":{"pct":70},"od":{"mix":0,"drive":50,"tone":5000,"level":35,"bias":0},"atk":{"on":1,"start":1.61,"mult":3.9}}},{"name":"Subway","s":{"P":{"320":{"vol":15,"wsaw":0,"wsq":0,"wtri":37,"wsin":90,"bright":23,"vibd":5,"vibr":6.2,"vibn":1,"nz":0,"nzf":3400,"beat":10.3,"depth":25,"pow":2.5,"att":0.02,"acurve":1,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.45},"390":{"vol":62,"wsaw":0,"wsq":0,"wtri":42,"wsin":90,"bright":23,"vibd":5,"vibr":6.2,"vibn":1,"nz":0,"nzf":3400,"beat":10.3,"depth":25,"pow":2.5,"att":0.02,"acurve":1,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.45},"480":{"vol":27,"wsaw":0,"wsq":0,"wtri":35,"wsin":90,"bright":23,"vibd":5,"vibr":6.2,"vibn":1,"nz":0,"nzf":3400,"beat":10.3,"depth":25,"pow":2.5,"att":0.05,"acurve":1,"hold":0.1,"shortT":0.17,"shortR":30,"rel":0.45},"600":{"vol":0,"wsaw":0,"wsq":0,"wtri":0,"wsin":90,"bright":23,"vibd":5,"vibr":6.2,"vibn":0,"nz":0,"nzf":2100,"beat":10.3,"depth":25,"pow":2.5,"att":0.08,"acurve":1,"hold":0.15,"shortT":0,"shortR":30,"rel":0.55}},"shared":{"vol":false,"wsaw":false,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":true,"vibr":true,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":780,"390":390,"480":1170,"600":806},"enabled":{"320":true,"390":true,"480":true,"600":false},"rev":{"mix":21,"time":2,"damp":50},"echo":{"mix":52,"time":60,"fb":40},"hpf":486.4408018147629,"lpf":3131.067485924949,"tune":{"pct":100},"level":{"pct":84}}},{"name":"BZ","s":{"P":{"320":{"vol":10,"wsaw":100,"wsq":0,"wtri":0,"wsin":0,"bright":3.5,"vibd":0,"vibr":0.1,"vibn":0,"nz":0,"nzf":8500,"beat":0,"depth":0,"pow":0.6,"att":0,"acurve":10,"hold":0,"shortT":0.01,"shortR":30,"rel":0},"390":{"vol":100,"wsaw":100,"wsq":0,"wtri":0,"wsin":0,"bright":3.5,"vibd":0,"vibr":0.1,"vibn":0,"nz":0,"nzf":8500,"beat":0,"depth":0,"pow":0.6,"att":0,"acurve":10,"hold":0,"shortT":0.01,"shortR":30,"rel":0},"480":{"vol":80,"wsaw":100,"wsq":0,"wtri":61,"wsin":0,"bright":3.5,"vibd":3,"vibr":0.1,"vibn":0,"nz":0,"nzf":8500,"beat":0,"depth":0,"pow":0.6,"att":0,"acurve":10,"hold":0,"shortT":0.01,"shortR":30,"rel":0},"600":{"vol":0,"wsaw":100,"wsq":0,"wtri":0,"wsin":90,"bright":3.5,"vibd":5,"vibr":6.2,"vibn":0,"nz":0,"nzf":8500,"beat":10.3,"depth":0,"pow":2.5,"att":0,"acurve":10,"hold":0,"shortT":0.01,"shortR":30,"rel":0}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":false,"vibr":false,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":true,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":true},"hz":{"320":320,"390":160,"480":480,"600":806},"enabled":{"320":true,"390":true,"480":false,"600":false},"rev":{"mix":1,"time":1,"damp":50},"echo":{"mix":0,"time":400,"fb":60},"hpf":363.94017172199665,"lpf":2015.7701927329197,"tune":{"pct":101.5},"level":{"pct":84}}},{"name":"Typhon2","s":{"P":{"320":{"vol":43,"wsaw":59,"wsq":0,"wtri":0,"wsin":0,"bright":14,"vibd":10,"vibr":6.9,"vibn":0,"nz":81,"nzf":8000,"beat":0,"depth":0,"pow":0.2,"att":0.55,"acurve":1.5,"hold":0.1,"shortT":0,"shortR":20,"rel":1.2},"390":{"vol":87,"wsaw":59,"wsq":0,"wtri":0,"wsin":0,"bright":14,"vibd":10,"vibr":6.9,"vibn":0,"nz":81,"nzf":8000,"beat":0,"depth":0,"pow":0.2,"att":0.54,"acurve":1.5,"hold":0.1,"shortT":0,"shortR":20,"rel":0.7},"480":{"vol":80,"wsaw":59,"wsq":0,"wtri":61,"wsin":0,"bright":14,"vibd":10,"vibr":6.9,"vibn":0,"nz":81,"nzf":8000,"beat":0,"depth":0,"pow":0.2,"att":0.13,"acurve":1.5,"hold":0.1,"shortT":0,"shortR":20,"rel":1.1},"600":{"vol":0,"wsaw":80,"wsq":0,"wtri":0,"wsin":0,"bright":7,"vibd":3,"vibr":5,"vibn":0,"nz":0,"nzf":5000,"beat":0,"depth":0,"pow":1,"att":0.04,"acurve":5.7,"hold":0,"shortT":0,"shortR":30,"rel":0.95}},"shared":{"vol":false,"wsaw":true,"wsq":false,"wtri":false,"wsin":true,"bright":true,"vibd":true,"vibr":true,"vibn":true,"nz":true,"nzf":true,"beat":true,"depth":true,"pow":true,"att":false,"acurve":true,"hold":true,"shortT":true,"shortR":true,"rel":false},"hz":{"320":390,"390":348,"480":277.18,"600":806},"enabled":{"320":true,"390":true,"480":false,"600":false},"rev":{"mix":91,"time":4,"damp":50},"echo":{"mix":68,"time":190,"fb":38},"hpf":400.8944054730323,"lpf":6125.240527772535,"tune":{"pct":100.5},"level":{"pct":70},"od":{"mix":0,"drive":50,"tone":5000,"level":35,"bias":0},"atk":{"on":0,"start":0.5,"mult":1}}}];
+function builtinState(b){ return JSON.parse(JSON.stringify(b.s)); }
+(function seedBuiltin(){                          // 初回のみ、空の枠だけに入れる（自分で保存したものは上書きしない）
+  try{
+    if(localStorage.getItem('trumpet-builtin-v3')) return;
+    const o = readPresets(), nm = readNames();
+    BUILTIN.forEach((b,idx)=>{ const i = idx + 1; if(!o[i]){ o[i] = builtinState(b); if(!nm[i]) nm[i] = b.name; } });
+    writePresets(o); writeNames(nm);
+    localStorage.setItem('trumpet-builtin-v3', '1');
+  }catch(e){}
+})();
+(function seedFactory(){                          // 初回のみ、空のプリセット3に入れる（上書き・消去しても再びは入れない）
+  try{
+    if(localStorage.getItem('trumpet-factory3-v1')) return;
+    const o = readPresets(); if(!o[3]){ o[3] = factoryState3(); writePresets(o); const nm = readNames(); if(!nm[3]){ nm[3] = '警笛(推定)'; writeNames(nm); } }
+    localStorage.setItem('trumpet-factory3-v1', '1');
+  }catch(e){}
+})();
+const pbox = document.createElement('div'); pbox.className = 'param';
+pbox.innerHTML = '<div class="ph"><span>プリセット</span></div>';
+const flash = (btn, msg, orig) => { btn.textContent = msg; setTimeout(()=>btn.textContent = orig, 1200); };
+const presetRefreshers = [];
+const plist = document.createElement('div'); plist.className = 'plist'; pbox.append(plist);   // 30個分はこの中でスクロール
+for(let i=1;i<=NPRE;i++){
+  const row = document.createElement('div'); row.className = 'pset';
+  const lab = document.createElement('input'), btns = document.createElement('div'), stat = document.createElement('output');
+  lab.type = 'text'; lab.className = 'pname'; lab.maxLength = 20; lab.placeholder = 'プリセット' + i; lab.value = readNames()[i] || ''; btns.className = 'btns';
+  lab.addEventListener('input', ()=>{ const nm = readNames(); if(lab.value.trim()) nm[i] = lab.value; else delete nm[i]; writeNames(nm); });
+  const mk = t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'reset'; b.textContent = t; btns.append(b); return b; };
+  const bs = mk('保存'), bl = mk('呼び出し'), bd = mk('消去');
+  const refresh = () => { const has = !!readPresets()[i]; stat.textContent = has ? '保存済' : '空'; lab.classList.toggle('has', has); bl.disabled = bd.disabled = !has; };
+  bs.addEventListener('click', ()=>{ const o = readPresets(); o[i] = getState(); flash(bs, writePresets(o) ? '保存しました' : 'できません', '保存'); refresh(); });
+  bl.addEventListener('click', ()=>{ const s = readPresets()[i]; if(!s) return; applyState(s); save(); flash(bl, '呼び出しました', '呼び出し'); });
+  bd.addEventListener('click', ()=>{ const o = readPresets(); delete o[i]; writePresets(o); refresh(); });
+  row.append(lab, btns); plist.append(row); refresh();
+  presetRefreshers.push(()=>{ refresh(); lab.value = readNames()[i] || ''; });
+}
+const pnote = document.createElement('p'); pnote.textContent = '基音周波数・各パラメータ・エフェクトをすべて記憶します。'; pbox.append(pnote);
+document.getElementById('both').after(pbox); pbox.id = 'presetTop';   // ペダルの次に置く
+
+/* ---------- 設定の保存・共有 ---------- */
+const KEY = 'trumpet-settings-v1';
+function getState(){ return {P, shared, hz:HZ, enabled:ENABLED, rev:REV, echo:ECHO, hpf:HPF.f, lpf:LPF.f, tune:TUNE, level:LEVEL, od:OD, atk:ATK}; }
+function applyState(s){
+  if(s.P) SLOTS.forEach(sl=>{                      // 旧「うねりの効き」は、深さに掛け合わせて廃止(音は変わらない)
+    const o = s.P[sl];
+    if(o && typeof o.wet === 'number'){ if(typeof o.depth === 'number') o.depth = o.depth * o.wet / 100; delete o.wet; }
+  });
+  if(s.enabled && typeof s.enabled[480] === 'boolean'){
+    ENABLED[480] = s.enabled[480]; enCb[480].checked = ENABLED[480]; hzInputs[480].disabled = !ENABLED[480]; updateLabels();
+  }
+  if(s.enabled && typeof s.enabled[600] === 'boolean'){
+    ENABLED[600] = s.enabled[600]; enCb[600].checked = ENABLED[600]; hzInputs[600].disabled = !ENABLED[600]; updateLabels();
+  }
+  loadFx(ECHODEF, s.echo, echoFx.fui);
+  loadFx(TUNEDEF, s.tune, tuneFx.fui);
+  loadFx(LEVELDEF, s.level, levelFx.fui);
+  loadFx(ODDEF, s.od || {mix:0, drive:50, tone:5000, level:35, bias:0}, odFx.fui);
+  { const a = s.atk || {on:0, start:0.5, mult:1}; loadFx(ATKDEF, a, atkFx.fui); ATK.on = a.on ? 1 : 0; atkCb.checked = !!ATK.on; }   // 無い設定では無効に戻す
+    // 無い設定ではオフに戻す
+  if(typeof s.hpf === 'number'){ hpfInp.value = f2h(Math.min(2000, Math.max(20, s.hpf))); hpfInp.dispatchEvent(new Event('input')); }
+  if(typeof s.lpf === 'number'){ linp.value = f2l(Math.min(20000, Math.max(1000, s.lpf))); linp.dispatchEvent(new Event('input')); }
+  loadFx(REVDEF, s.rev, revFx.fui);
+  if(s.hz) SLOTS.forEach(sl=>{ const v = s.hz[sl]; if(typeof v === 'number' && v >= HZ_MIN && v <= HZ_MAX) setHz(sl, v); });
+  PARAMS.forEach(q=>{
+    if(s.shared && q.k in s.shared){ shared[q.k] = !!s.shared[q.k]; ui[q.k].cb.checked = shared[q.k]; }
+    SLOTS.forEach(sl=>{ const v = s.P && s.P[sl] && s.P[sl][q.k];
+      if(typeof v === 'number') ui[q.k].set(sl, Math.min(q.max, Math.max(q.min, v))); });
+    ui[q.k].layout();
+  });
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(getState())); }catch(e){} }
+const sbox = document.createElement('div'); sbox.className = 'param';
+sbox.innerHTML = '<div class="ph"><span>設定の保存・共有</span></div><textarea id="st" rows="3" spellcheck="false" placeholder="ここに書き出します。貼り付けて読み込めます"></textarea><div class="btns"><button type="button" class="reset" id="bcopy">書き出し(コピー)</button><button type="button" class="reset" id="bload">読み込み</button></div><div class="btns"><button type="button" class="reset" id="bpout">全プリセットを書き出し</button><button type="button" class="reset" id="bpin">全プリセットを読み込み</button><button type="button" class="reset" id="bfac">初期プリセットに戻す(1〜25)</button></div><p>変更は自動でこのブラウザに保存されます。</p>';
+panel.append(sbox);
+const st = document.getElementById('st'), bcopy = document.getElementById('bcopy'), bload = document.getElementById('bload');
+bcopy.addEventListener('click', ()=>{
+  st.value = JSON.stringify(getState()); st.select();
+  try{ navigator.clipboard.writeText(st.value); }catch(e){}
+  bcopy.textContent = '書き出しました'; setTimeout(()=>bcopy.textContent = '書き出し(コピー)', 1500);
+});
+bload.addEventListener('click', ()=>{
+  try{ applyState(JSON.parse(st.value)); save(); bload.textContent = '読み込みました'; }
+  catch(e){ bload.textContent = '形式エラー'; }
+  setTimeout(()=>bload.textContent = '読み込み', 1500);
+});
+const bpout = document.getElementById('bpout'), bpin = document.getElementById('bpin');
+bpout.addEventListener('click', ()=>{               // 保存済みの全プリセット＋名前をまとめて書き出す
+  st.value = JSON.stringify({trumpetPresets:1, presets:readPresets(), names:readNames()}); st.select();
+  try{ navigator.clipboard.writeText(st.value); }catch(e){}
+  bpout.textContent = '書き出しました'; setTimeout(()=>bpout.textContent = '全プリセットを書き出し', 1500);
+});
+bpin.addEventListener('click', ()=>{                // まとめて読み込む（同じ番号は上書き）
+  try{
+    const d = JSON.parse(st.value); if(!d.presets) throw new Error('format');
+    const o = readPresets(); Object.keys(d.presets).forEach(k=>{ if(+k >= 1 && +k <= NPRE) o[k] = d.presets[k]; }); writePresets(o);
+    const nm = readNames(); Object.keys(d.names || {}).forEach(k=>{ if(+k >= 1 && +k <= NPRE) nm[k] = String(d.names[k]).slice(0, 20); }); writeNames(nm);
+    presetRefreshers.forEach(f=>f());
+    bpin.textContent = '読み込みました';
+  }catch(e){ bpin.textContent = '形式エラー'; }
+  setTimeout(()=>bpin.textContent = '全プリセットを読み込み', 1500);
+});
+let facArmed = false;                                // 「初期プリセットに戻す」は2回押しで実行（誤操作防止）
+const bfac = document.getElementById('bfac');
+bfac.addEventListener('click', ()=>{
+  if(!facArmed){
+    facArmed = true; bfac.textContent = 'もう一度押すと1〜25を上書き';
+    setTimeout(()=>{ facArmed = false; bfac.textContent = '初期プリセットに戻す(1〜25)'; }, 4000);
+    return;
+  }
+  facArmed = false;
+  const o = readPresets(), nm = readNames();
+  BUILTIN.forEach((b,idx)=>{ o[idx+1] = builtinState(b); nm[idx+1] = b.name; });
+  writePresets(o); writeNames(nm); presetRefreshers.forEach(f=>f());
+  bfac.textContent = '戻しました'; setTimeout(()=>bfac.textContent = '初期プリセットに戻す(1〜25)', 1500);
+});
+panel.addEventListener('input', save); panel.addEventListener('change', save);
+try{
+  const s = localStorage.getItem(KEY);
+  if(s) applyState(JSON.parse(s));
+  else { const p1 = readPresets()[1]; if(p1) applyState(p1); }      // 保存された設定が無い環境ではプリセット1で起動
+}catch(e){}
+
+/* ---------- 公開版: ◀ ▶ でプリセットを選ぶ ---------- */
+(function(){
+  const L = BUILTIN, pn = document.getElementById('pname'), PK = 'trumpet-pub-idx';
+  let idx = 0;
+  try{ const v = parseInt(localStorage.getItem(PK), 10); if(v >= 0 && v < L.length) idx = v; }catch(e){}
+  function go(i, skip){
+    idx = (i + L.length) % L.length;
+    if(!skip) applyState(builtinState(L[idx]));
+    pn.value = String(idx);
+    try{ localStorage.setItem(PK, String(idx)); }catch(e){}
+  }
+  [['pprev',-1],['pnext',1]].forEach(([id,d])=>{
+    const b = document.getElementById(id);
+    b.addEventListener('click', ()=>{ go(idx + d); b.blur(); });
+  });
+  addEventListener('keydown', e=>{
+    if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+    if(e.key === 'ArrowLeft'){ e.preventDefault(); go(idx - 1); }
+    else if(e.key === 'ArrowRight'){ e.preventDefault(); go(idx + 1); }
+  });
+  document.querySelectorAll('summary').forEach(s=>s.addEventListener('click', ()=>setTimeout(()=>{ if(document.activeElement) document.activeElement.blur(); }, 0)));   // 開閉のあとも、Enterでペダルが鳴るように
+  let keep = false; try{ keep = !!localStorage.getItem('trumpet-pro-key') && !!localStorage.getItem('trumpet-settings-v1'); }catch(e){}
+  L.forEach((b,i)=>{ const o = document.createElement('option'); o.value = String(i); o.textContent = b.name; pn.append(o); });
+  pn.addEventListener('change', ()=>{ go(parseInt(pn.value, 10)); pn.blur(); });
+  go(idx, keep);   // 解除済みで編集内容があるときは、起動時にプリセットで上書きしない
+})();
+/* ---------- 有料版: ライセンスキーの確認(Gumroad)とスキン ---------- */
+(function(){
+  /* ★ 販売を始めるときに、ここを書き換えます ★ */
+  const PRODUCT_ID = 'jLPxc1bLhTyci-K5ktUM5w==';   // Gumroad の商品設定でわかる ID(設定済み)
+  const BUY_URL    = 'https://fwchuser.gumroad.com/l/vhfnsi';                                    // 例: https://あなたの名前.gumroad.com/l/xxxx
+  const MAX_USES   = 5;                                     // 1つのキーで解除できる端末の数
+  const API = 'https://api.gumroad.com/v2/licenses/verify';
+  const LK = 'trumpet-pro-key', SK = 'trumpet-skin';
+  const $ = id => document.getElementById(id);
+  const get = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+  const set = (k,v) => { try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); }catch(e){} };
+
+  const SKINS = [
+    {id:'steel',  name:'ステンレス', v:{}},
+    {id:'carbon', name:'カーボン',   v:{'--g1':'#1c1e21','--g2':'#26292d','--g3':'#1e2023','--g4':'#2a2d31','--g5':'#1a1c1f','--p1':'#5a5f66','--p2':'#2e3236','--p3':'#0c0d0f','--rv1':'#8a9099','--rv2':'#202327','--note':'#9aa1a9'}},
+    {id:'gold',   name:'ゴールド',   v:{'--g1':'#8a6f3a','--g2':'#b8955a','--g3':'#93773f','--g4':'#bfa062','--g5':'#86693a','--p1':'#d9b868','--p2':'#8a6a2c','--p3':'#2a1f0c','--rv1':'#fff1c7','--rv2':'#5a4518','--note':'#2a200c','--panel':'#3a2f1a','--ink':'#fff6df','--brass':'#e3c47a','--brass-d':'#a88a4a','--muted':'#d2bd8a'}},
+    {id:'blue',   name:'ブルー',     v:{'--g1':'#4a6a8c','--g2':'#6a8cb0','--g3':'#52729a','--g4':'#7396ba','--g5':'#46668a','--p1':'#6f9bd0','--p2':'#2f5588','--p3':'#0c1a2e','--rv1':'#dbe9fb','--rv2':'#1d3556','--note':'#0f1d30','--panel':'#1e2f47','--ink':'#eaf3ff','--brass':'#a9c6ec','--brass-d':'#6f93c2','--muted':'#9fb8d8'}},
+    {id:'red',    name:'レッド',     v:{'--g1':'#8c4a4a','--g2':'#b06a6a','--g3':'#9a5252','--g4':'#ba7373','--g5':'#864646','--p1':'#d06f6f','--p2':'#882f2f','--p3':'#2e0c0c','--rv1':'#fbdcdc','--rv2':'#561d1d','--note':'#300f0f','--panel':'#471e1e','--ink':'#ffecec','--brass':'#ecb0b0','--brass-d':'#c27474','--muted':'#d8a0a0'}},
+    {id:'green',  name:'グリーン',   v:{'--g1':'#4a7a5a','--g2':'#6a9c7a','--g3':'#52825f','--g4':'#73a283','--g5':'#467256','--p1':'#7fb893','--p2':'#2f6a45','--p3':'#0c2216','--rv1':'#dcf5e5','--rv2':'#1d4a2e','--note':'#0f2417','--panel':'#1e3828','--ink':'#ecfff3','--brass':'#aedcbc','--brass-d':'#6fa583','--muted':'#a0c8ae'}},
+    {id:'custom', name:'カスタム', v:null}
+  ];
+  const ALLV = [...new Set(SKINS.flatMap(s=>Object.keys(s.v || {})).concat(['--field','--pimg','--bgimg']))];
+  let skin = get(SK) || 'steel';
+  function paintSkin(id){
+    const s = SKINS.find(x=>x.id===id) || SKINS[0], st = document.documentElement.style;
+    ALLV.forEach(k=>st.removeProperty(k));
+    Object.entries(s.id === 'custom' ? customVars() : s.v).forEach(([k,v])=>st.setProperty(k,v));
+    document.querySelectorAll('.skin').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.id===s.id)));
+  }
+  SKINS.forEach(s=>{
+    const b = document.createElement('button'); b.type='button'; b.className='skin'; b.dataset.id=s.id; b.textContent=s.name;
+    const g = Object.assign({'--p1':'#7b818a','--p2':'#43484f','--p3':'#16181c'}, s.v);
+    b.style.background = s.id === 'custom' ? 'linear-gradient(135deg,#d65,#fc4,#6c8,#59f,#a6e)' : 'linear-gradient(180deg,'+g['--p1']+','+g['--p2']+' 55%,'+g['--p3']+')';
+    b.addEventListener('click', ()=>{ skin = s.id; set(SK, skin); paintSkin(skin); b.blur(); });
+    $('skins').appendChild(b);
+  });
+
+
+  /* ---- カスタムスキン(色と画像を自分で選ぶ) ---- */
+  const CK = 'trumpet-skin-custom', PIK = 'trumpet-skin-pimg', BIK = 'trumpet-skin-bimg';
+  const cc = {bg:'#868c93', ped:'#4a4f56', panel:'#2b2f34', acc:'#c9ced5'};
+  try{ Object.assign(cc, JSON.parse(get(CK) || '{}')); }catch(e){}
+  const rgb = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2), 16));
+  const hex = a => '#' + a.map(x=>Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2,'0')).join('');
+  const shade = (h,t) => hex(rgb(h).map(c=> t > 0 ? c + (255-c)*t : c*(1+t)));
+  const lum = h => { const [r,g,b] = rgb(h); return (0.299*r + 0.587*g + 0.114*b)/255; };
+  function customVars(){
+    const dark = lum(cc.panel) < 0.5, v = {
+      '--g1':shade(cc.bg,-.08), '--g2':shade(cc.bg,.1), '--g3':shade(cc.bg,-.03), '--g4':shade(cc.bg,.14), '--g5':shade(cc.bg,-.1),
+      '--p1':shade(cc.ped,.28), '--p2':cc.ped, '--p3':shade(cc.ped,-.65), '--rv1':shade(cc.ped,.7), '--rv2':shade(cc.ped,-.55),
+      '--panel':cc.panel, '--brass':cc.acc, '--brass-d':shade(cc.acc,-.35),
+      '--ink': dark ? '#eef0f3' : '#15181b', '--muted': dark ? '#a9b0b8' : '#4a5058',
+      '--field': dark ? shade(cc.panel,-.45) : shade(cc.panel,.65),
+      '--note': lum(cc.bg) > 0.5 ? '#1d2126' : '#e6e9ed'
+    };
+    const pi = get(PIK), bi = get(BIK);
+    if(pi) v['--pimg'] = 'url("' + pi + '") center/cover no-repeat';
+    if(bi) v['--bgimg'] = 'url("' + bi + '") center/cover no-repeat';
+    return v;
+  }
+  const useCustom = () => { skin = 'custom'; set(SK, skin); if(pro) paintSkin(skin); };
+  [['cBg','bg'],['cPed','ped'],['cPanel','panel'],['cAcc','acc']].forEach(([id,k])=>{
+    $(id).value = cc[k];
+    $(id).addEventListener('input', e=>{ cc[k] = e.target.value; set(CK, JSON.stringify(cc)); useCustom(); });
+  });
+  function shrink(file, maxPx, q){
+    return new Promise((res, rej)=>{
+      const fr = new FileReader();
+      fr.onerror = rej;
+      fr.onload = () => { const im = new Image(); im.onerror = rej;
+        im.onload = () => { const k = Math.min(1, maxPx/Math.max(im.width, im.height)), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.width*k)); c.height = Math.max(1, Math.round(im.height*k));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); };
+        im.src = fr.result; };
+      fr.readAsDataURL(file);
+    });
+  }
+  const cmsg = t => { $('cMsg').textContent = t; };
+  [['fBg',BIK,1280,.8],['fPed',PIK,800,.85]].forEach(([id,key,px,q])=>{
+    $(id).addEventListener('change', async e=>{
+      const f = e.target.files && e.target.files[0]; e.target.value = ''; if(!f) return;
+      cmsg('');
+      try{
+        const data = await shrink(f, px, q);
+        try{ localStorage.setItem(key, data); }catch(err){ cmsg('画像が大きすぎて保存できません。小さい画像を選んでください。'); return; }
+        useCustom();
+      }catch(err){ cmsg('この画像は読み込めませんでした。'); }
+    });
+  });
+  [['xBg',BIK],['xPed',PIK]].forEach(([id,key])=>$(id).addEventListener('click', ()=>{ set(key, null); cmsg(''); if(pro && skin === 'custom') paintSkin(skin); }));
+
+  let pro = false;
+  function setPro(on){
+    pro = on;
+    document.body.classList.toggle('pro', on);
+    $('proLocked').hidden = on; $('proOpen').hidden = !on;
+    $('proSum').textContent = on ? '🔓 有料版(解除済み)' : '🔒 有料版(編集・スキン) 498円';
+    paintSkin(on ? skin : 'steel');
+  }
+  if(BUY_URL) $('buy').href = BUY_URL; else $('buy').addEventListener('click', e=>{ e.preventDefault(); msg('販売の準備中です。', false); });
+
+  function msg(text, ok){ const m = $('keyMsg'); m.textContent = text; m.className = ok ? 'ok' : ''; }
+
+  /* 戻り値 {ok, net}  ok=本物のキー / net=通信できず確認できなかった */
+  async function verify(key, first){
+    if(PRODUCT_ID.charAt(0) === '【') return {ok:false, msg:'販売の準備中です。'};
+    let j;
+    try{
+      const r = await fetch(API, {method:'POST', body:new URLSearchParams({product_id:PRODUCT_ID, license_key:key, increment_uses_count: first ? 'true' : 'false'})});
+      j = await r.json();
+    }catch(e){ return {ok:false, net:true, msg:'通信できませんでした。電波のある所で、もう一度試してください。'}; }
+    if(!j || !j.success) return {ok:false, msg:'キーが正しくありません。'};
+    const p = j.purchase || {};
+    if(p.refunded || p.chargebacked || p.disputed) return {ok:false, msg:'このキーは使えません(返金などのため)。'};
+    if(first && j.uses > MAX_USES) return {ok:false, msg:'このキーで解除できる端末の数('+MAX_USES+'台)を超えています。'};
+    return {ok:true};
+  }
+
+  $('keyForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const key = $('keyIn').value.trim(); if(!key){ msg('キーを入力してください。', false); return; }
+    msg('確認しています…', true);
+    const r = await verify(key, true);
+    if(r.ok){ set(LK, key); $('keyIn').value=''; msg('', true); setPro(true); }
+    else msg(r.msg, false);
+  });
+  $('offBtn').addEventListener('click', ()=>{ set(LK, null); setPro(false); });
+
+  const saved = get(LK);
+  if(saved){
+    setPro(true);   // まず開けておき、あとで本物か確認する(通信できないときは、そのまま使える)
+    verify(saved, false).then(r=>{ if(!r.ok && !r.net){ set(LK, null); setPro(false); } });
+  } else setPro(false);
+})();
+
+/* ---------- 有料版: 2段目の警笛(踏んだまま下へスライド) ---------- */
+(function(){
+  const SK2 = 'trumpet-stage2', SKS = 'trumpet-stage2-state', el = document.getElementById('both'), $ = id => document.getElementById(id);
+  const cfg = {on:false, ref:'', dist:60, vol:140};
+  try{ Object.assign(cfg, JSON.parse(localStorage.getItem(SK2)) || {}); }catch(e){}
+  const saveCfg = () => { try{ localStorage.setItem(SK2, JSON.stringify(cfg)); }catch(e){} };
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const isPro = () => document.body.classList.contains('pro');
+  const vib = () => { try{ navigator.vibrate && navigator.vibrate(20); }catch(e){} };
+  function stateOf(ref){
+    const [k, n] = String(ref).split(':');
+    if(k === 'b'){ const b = BUILTIN[+n]; return b ? builtinState(b) : null; }
+    if(k === 'u'){ const s = readPresets()[n]; return s ? clone(s) : null; }
+    if(k === 'c'){ try{ return JSON.parse(localStorage.getItem(SKS)); }catch(e){ return null; } }
+    return null;
+  }
+  function fill(){
+    const sel = $('s2ref'), cur = cfg.ref; sel.textContent = '';
+    if(stateOf('c:0')){ const gc = document.createElement('optgroup'); gc.label = '登録した設定(編集した内容)'; const o = document.createElement('option'); o.value = 'c:0'; o.textContent = '★ 登録した設定'; gc.append(o); sel.append(gc); }
+    const g1 = document.createElement('optgroup'); g1.label = '内蔵のプリセット(出荷時のまま)';
+    BUILTIN.forEach((b,i)=>{ const o = document.createElement('option'); o.value = 'b:'+i; o.textContent = b.name; g1.append(o); });
+    sel.append(g1);
+    const g2 = document.createElement('optgroup'); g2.label = '自分のプリセット(保存した内容)';
+    const P = readPresets(), N = readNames();
+    for(let i=1;i<=NPRE;i++) if(P[i]){ const o = document.createElement('option'); o.value = 'u:'+i; o.textContent = N[i] || ('プリセット'+i); g2.append(o); }
+    if(g2.children.length) sel.append(g2);
+    sel.value = cur;
+    if(sel.value !== cur){ sel.selectedIndex = 0; cfg.ref = sel.value; saveCfg(); }
+  }
+  function mark(){ el.classList.toggle('s2on', cfg.on && isPro() && !!stateOf(cfg.ref)); }
+  window.__s2gain = cfg.vol/100; $('s2vol').value = cfg.vol; $('s2volv').textContent = cfg.vol + '%';
+  $('s2vol').addEventListener('input', e=>{ cfg.vol = +e.target.value; window.__s2gain = cfg.vol/100; $('s2volv').textContent = cfg.vol + '%'; saveCfg(); });
+  $('s2on').checked = !!cfg.on; $('s2dist').value = cfg.dist; $('s2distv').textContent = cfg.dist + 'px';
+  fill(); if(!cfg.ref){ cfg.ref = $('s2ref').value; saveCfg(); }
+  $('s2on').addEventListener('change', e=>{ cfg.on = e.target.checked; saveCfg(); mark(); });
+  $('s2ref').addEventListener('change', e=>{ cfg.ref = e.target.value; saveCfg(); mark(); });
+  $('s2ref').addEventListener('focus', fill);
+  $('s2cap').addEventListener('click', ()=>{
+    try{ localStorage.setItem(SKS, JSON.stringify(getState())); }catch(e){ $('s2capMsg').textContent = '登録できませんでした。'; return; }
+    cfg.ref = 'c:0'; saveCfg(); fill(); mark();
+    $('s2capMsg').textContent = '今の設定を、2段目に登録しました。';
+    setTimeout(()=>{ $('s2capMsg').textContent = ''; }, 2500);
+  });
+  $('s2dist').addEventListener('input', e=>{ cfg.dist = +e.target.value; $('s2distv').textContent = cfg.dist + 'px'; saveCfg(); });
+  $('proDet').addEventListener('toggle', ()=>{ fill(); mark(); });
+  new MutationObserver(mark).observe(document.body, {attributes:true, attributeFilter:['class']});
+  mark();
+
+  let drag = null, saved = null, restoreT = 0, layer = null;
+  const FX_KEEP = ['rev','echo','hpf','lpf','level','od'];     // 1段目の系統には、1段目の効果のまま(2段目の効果は、別の系統で鳴らす)
+  const sink = v => el.style.setProperty('--sink', String(v));
+  const restore = () => {
+    clearTimeout(restoreT); restoreT = 0;
+    window.__nA = null; layer = null;
+    if(saved){ const s = saved; saved = null; applyState(s); }
+    updateMaster();
+  };
+  function enter2(){
+    const raw = stateOf(cfg.ref); if(!raw) return;
+    const s1 = clone(getState()), s2 = Object.assign({}, raw);
+    FX_KEEP.forEach(k=>{ if(k in s1) s2[k] = clone(s1[k]); else delete s2[k]; });
+    saved = s1;
+    const v1 = voices.both || [];
+    v1.forEach(v=>{ v.slot0 = v.slot; v.slot = -1; });            // 1段目の音は、設定が変わっても影響を受けない
+    window.__nA = v1.length;                                        // 1段目の系統の音量は、1段目の音の数のまま
+    applyState(s2);
+    window.__L2 = true;
+    const v2 = SLOTS.filter(s=>ENABLED[s]).map(start);
+    window.__L2 = false;
+    const T = ctx.currentTime;
+    SLOTS.forEach(sl=>{                                             // 2段目は専用の音量、1段目は元の音量のまま
+      volNode2[sl].gain.cancelScheduledValues(T); volNode2[sl].gain.setValueAtTime(P[sl].vol/100, T);
+      volNode[sl].gain.cancelScheduledValues(T);  volNode[sl].gain.setValueAtTime(s1.P[sl].vol/100, T);
+    });
+    updateMaster();
+    setB(raw, SLOTS.filter(s=>ENABLED[s]).length);                  // 2段目の効果は別系統
+    layer = {v1, v2}; voices.both = v1.concat(v2);
+    drag.s2 = true; el.classList.add('s2'); vib();
+  }
+  function leave2(){
+    if(layer){
+      layer.v2.forEach(v=>v.stop());
+      layer.v1.forEach(v=>{ if(v.slot0 !== undefined) v.slot = v.slot0; });
+      voices.both = layer.v1;
+    }
+    window.__nA = null; layer = null;
+    if(saved){ const s = saved; saved = null; applyState(s); }
+    updateMaster();
+    drag.s2 = false; el.classList.remove('s2'); vib();
+  }
+  // bind() より先に動かすため、捕捉(capture)で受ける
+  document.addEventListener('pointerdown', e=>{
+    if(!el.contains(e.target)) return;
+    restore();
+    drag = (cfg.on && isPro() && e.isPrimary !== false && stateOf(cfg.ref)) ? {id:e.pointerId, y0:e.clientY, s2:false} : null;
+  }, true);
+  el.addEventListener('pointermove', e=>{
+    if(!drag || e.pointerId !== drag.id) return;
+    const dy = e.clientY - drag.y0;
+    sink(Math.max(0, Math.min(1.25, dy / cfg.dist)));              // 指に合わせて、ペダルがさらに奥へ沈む
+    if(!held.both || held.both.size !== 1 || !voices.both) return;
+    if(!drag.s2 && dy >= cfg.dist) enter2();
+    else if(drag.s2 && dy < cfg.dist * 0.6) leave2();
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev, e=>{
+    if(!drag || e.pointerId !== drag.id) return;
+    const was = drag.s2; drag = null; el.classList.remove('s2'); sink(0);
+    if(was){ clearTimeout(restoreT); restoreT = setTimeout(restore, 700); }   // 余韻が消えてから、1段目の設定に戻す
+  }));
+})();
+</script>
+</body>
+</html>
