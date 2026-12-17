@@ -161,7 +161,7 @@ select.pill option{background:var(--field);color:#eef0f3}
 <section id="proBox"><details id="proDet" open><summary id="proSum">🔒 Pro版(編集・スキン・2段目)</summary>
 <div id="proLocked">
 <ul><li>音の編集(音1〜4、全体の効果)</li><li>自分のプリセットの保存(100個)</li><li>スキン(ペダルと画面の色)</li></ul>
-<p>買い切りです。キーを買うと、この端末で解除できます(1つのキーで、5台まで)。</p>
+<p>買い切りです。キーを買うと、この端末で解除できます(1つのキーで、5台まで)。プログラムの全機能の説明は、<a href="https://github.com/fwchcontact-maker/HornMaster#readme" target="_blank" rel="noopener">こちら</a>。</p>
 <a class="buy" id="buy" href="#" target="_blank" rel="noopener">キーを買う</a>
 <p>購入前に、<a href="tokushoho.html">特定商取引法に基づく表記</a>と、<a href="privacy.html">プライバシーポリシー</a>をご確認ください。</p>
 <form id="keyForm" autocomplete="off"><input id="keyIn" type="text" inputmode="latin" autocapitalize="off" spellcheck="false" placeholder="ライセンスキーを入力"><button type="submit">解除</button></form>
@@ -863,7 +863,7 @@ try{
 (function(){
   /* ★ 販売を始めるときに、ここを書き換えます ★ */
   const PRODUCT_ID = 'jLPxc1bLhTyci-K5ktUM5w==';   // Gumroad の商品設定でわかる ID(設定済み)
-  const BUY_URL    = 'https://fwchuser.gumroad.com/l/vhfnsi';                                    // 例: https://あなたの名前.gumroad.com/l/xxxx
+  const BUY_URL    = 'https://fwchuser.gumroad.com/l/vhfnsi?wanted=true';                                    // 例: https://あなたの名前.gumroad.com/l/xxxx
   const MAX_USES   = 5;                                     // 1つのキーで解除できる端末の数
   const API = 'https://api.gumroad.com/v2/licenses/verify';
   const LK = 'trumpet-pro-key', SK = 'trumpet-skin';
